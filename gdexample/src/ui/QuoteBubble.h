@@ -2,15 +2,15 @@
 #include "base/IBubbleBase.h"
 #include "base/IUiComponent.h"
 
-class QuotoBubble : public IBubbleBase
+class QuoteBubble : public IBubbleBase
 {
 public:
-    QuotoBubble();
-    ~QuotoBubble();
+    QuoteBubble();
+    ~QuoteBubble();
 
 public:
-    sptr<IUiComponent> GetUiCompnonent() const override;
-    void CreateUiCompnonent() override;
+    sptr<IUiComponent> GetUiComponent() const override;
+    void CreateUiComponent() override;
     void SetSprite(sptr<ISprite> sprite) override;
     sptr<ISprite> GetSprite() const override;
 private:

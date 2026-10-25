@@ -1,26 +1,26 @@
 #include "QuoteBubble.h"
 #include "UiQuote.h"
 
-class QuotoBubble::Internal{
+class QuoteBubble::Internal{
 public:
     sptr<UiQuote> quote;
     wptr<ISprite> sprite;
 };
 
-QuotoBubble::QuotoBubble():mData(new Internal)
+QuoteBubble::QuoteBubble():mData(new Internal)
 {
 }
 
-QuotoBubble::~QuotoBubble()
+QuoteBubble::~QuoteBubble()
 {
 }
 
-sptr<IUiComponent> QuotoBubble::GetUiCompnonent() const
+sptr<IUiComponent> QuoteBubble::GetUiComponent() const
 {
     return mData->quote;
 }
 
-void QuotoBubble::CreateUiCompnonent()
+void QuoteBubble::CreateUiComponent()
 {
     mData->quote = makeShareObject<UiQuote>();
     mData->quote->CreateGdNode("res://engine/ui/UiQuote.tscn");
@@ -28,19 +28,19 @@ void QuotoBubble::CreateUiCompnonent()
     auto ui_quote = mData->quote;
       auto msg = ui_quote->GetChildUiNode(UiQuoteNodeType::labelMsg);
             auto des = ui_quote->GetChildUiNode(UiQuoteNodeType::labelDes);
-            msg->SetText("quto msg");
-            des->SetText("sprite quto des");
-            ui_quote->GetUiNode()->SetPosition(XVec2{100,100});
+            msg->SetText("quote msg");
+            des->SetText("sprite quote des");
+            //ui_quote->GetUiNode()->SetPosition(XVec2{100,100});
 
     //临时测试
 }
 
-void QuotoBubble::SetSprite(sptr<ISprite> sprite)
+void QuoteBubble::SetSprite(sptr<ISprite> sprite)
 {
     mData->sprite = sprite;
 }
 
-sptr<ISprite> QuotoBubble::GetSprite() const
+sptr<ISprite> QuoteBubble::GetSprite() const
 {
     return mData->sprite.lock();
 }
