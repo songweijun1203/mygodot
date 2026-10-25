@@ -74,6 +74,21 @@ public:
      */
     virtual void SetCameraSmoothing(bool enabled) = 0;
 
+    /**
+     * @brief 把世界坐标点变换为屏幕像素坐标。
+     *
+     * 世界坐标遵循 SPX 约定（舞台中心原点、Y 向上）；返回值是 Godot 原生
+     * 约定（视口左上原点、Y 向下、像素），与鼠标事件及 UI Control 同向。
+     * 变换取自 canvas_transform，相机平滑/死区/limits/zoom 的当帧实际效果
+     * 已全部折叠其中。用作 UI 节点位置时还需除以该节点的 GetCanvasScale()。
+     */
+    virtual XVec2 WorldToScreen(const XVec2 &world_pos) const = 0;
+
+    /**
+     * @brief 把屏幕像素坐标变换回世界坐标（WorldToScreen 的逆变换）。
+     */
+    virtual XVec2 ScreenToWorld(const XVec2 &screen_pos) const = 0;
+
     void SetFollowSprite(sptr<ISprite>);
 
     sptr<ISprite> GetFollowSprite() const;

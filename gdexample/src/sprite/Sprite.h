@@ -9,20 +9,20 @@ public:
     Sprite(const std::string& n);
     ~Sprite();
 public:
-    //bool CreateGdSprite(const std::string& path,const XVec2& pos) override;
-
     sptr<IGdSprite> GetOrCreateGdSprite(const SpriteType& type) override;
     sptr<IGdSprite> GetGdSprite() override;
 
+    sptr<IGdPen> GetOrCreatePen() override;
+    sptr<IGdPen> GetPen() override;
+
     sptr<IGdAudio> GetOrCreateAudio() override;
-
-    //bool CreateGdBareSprite(const XVec2& pos) override;
-
-    //bool CreateGdBackdrop() override;
+    sptr<IGdAudio> GetAudio() override;
 
     sptr<IBubbleBase> GetOrCreateTextBubble() override;
+    sptr<IBubbleBase> GetTextBubble() override;
 
     sptr<IBubbleBase> GetOrCreateQuoteBubble() override;
+    sptr<IBubbleBase> GetQuoteBubble() override;
 
 protected:
     class Internal;

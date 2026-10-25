@@ -180,6 +180,14 @@ static void gdextension_spx_camera_set_camera_smoothing(GdBool enabled) {
 	cameraMgr->set_camera_smoothing(enabled);
 }
 
+static void gdextension_spx_camera_world_to_screen(GdVec2 world_pos, GdVec2 *ret_val) {
+	*ret_val = cameraMgr->world_to_screen(world_pos);
+}
+
+static void gdextension_spx_camera_screen_to_world(GdVec2 screen_pos, GdVec2 *ret_val) {
+	*ret_val = cameraMgr->screen_to_world(screen_pos);
+}
+
 static void gdextension_spx_debug_debug_draw_circle(GdVec2 pos, GdFloat radius, GdColor color) {
 	debugMgr->debug_draw_circle(pos, radius, color);
 }
@@ -1377,6 +1385,10 @@ static void gdextension_spx_ui_get_canvas_scale(GdObj obj, GdVec2 *ret_val) {
 	*ret_val = uiMgr->get_canvas_scale(obj);
 }
 
+static void gdextension_spx_ui_screen_to_parent(GdObj obj, GdVec2 screen_pos, GdVec2 *ret_val) {
+	*ret_val = uiMgr->screen_to_parent(obj, screen_pos);
+}
+
 static void gdextension_spx_ui_get_position(GdObj obj, GdVec2 *ret_val) {
 	*ret_val = uiMgr->get_position(obj);
 }
@@ -1450,6 +1462,8 @@ void gdextension_spx_setup_interface() {
 	REGISTER_SPX_INTERFACE_FUNC(spx_camera_get_stage_limits_rect);
 	REGISTER_SPX_INTERFACE_FUNC(spx_camera_set_camera_limit);
 	REGISTER_SPX_INTERFACE_FUNC(spx_camera_set_camera_smoothing);
+	REGISTER_SPX_INTERFACE_FUNC(spx_camera_world_to_screen);
+	REGISTER_SPX_INTERFACE_FUNC(spx_camera_screen_to_world);
 	REGISTER_SPX_INTERFACE_FUNC(spx_debug_debug_draw_circle);
 	REGISTER_SPX_INTERFACE_FUNC(spx_debug_debug_draw_rect);
 	REGISTER_SPX_INTERFACE_FUNC(spx_debug_debug_draw_line);
@@ -1748,6 +1762,7 @@ void gdextension_spx_setup_interface() {
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_scale);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_set_scale);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_canvas_scale);
+	REGISTER_SPX_INTERFACE_FUNC(spx_ui_screen_to_parent);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_position);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_set_position);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_size);

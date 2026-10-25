@@ -60,6 +60,13 @@ public:
 	SPX_BIND GdRect2 get_stage_limits_rect();
 	SPX_BIND void set_camera_limit(GdInt side, GdInt limit);
 	SPX_BIND void set_camera_smoothing(GdBool enabled);
+	// 坐标变换：世界坐标用 SPX 约定（舞台中心原点、Y 向上），屏幕坐标用
+	// Godot 原生约定（视口左上原点、Y 向下、像素），与鼠标事件及 UI
+	// Control 坐标同向；Y 翻转在变换内部完成。
+	// 变换取自 viewport 的 canvas_transform，相机平滑/死区/limits/zoom
+	// 全部已折叠其中，结果与当帧实际渲染一致。
+	SPX_BIND GdVec2 world_to_screen(GdVec2 world_pos);
+	SPX_BIND GdVec2 screen_to_world(GdVec2 screen_pos);
 };
 
 #endif // SPX_CAMERA_MGR_H

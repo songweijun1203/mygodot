@@ -95,6 +95,18 @@ void SpxCameraMgr::set_camera_zoom(GdVec2 size) {
 	camera->set_zoom(size);
 }
 
+GdVec2 SpxCameraMgr::world_to_screen(GdVec2 world_pos) {
+	const Transform2D canvas = camera->get_viewport()->get_canvas_transform();
+	const Vector2 screen = canvas.xform(spx_to_godot_vec2(Vector2(world_pos.x, world_pos.y)));
+	return GdVec2{ screen.x, screen.y };
+}
+
+GdVec2 SpxCameraMgr::screen_to_world(GdVec2 screen_pos) {
+	const Transform2D canvas = camera->get_viewport()->get_canvas_transform().affine_inverse();
+	const Vector2 world = canvas.xform(Vector2(screen_pos.x, screen_pos.y));
+	return godot_to_spx_vec2(world);
+}
+
 GdRect2 SpxCameraMgr::get_viewport_rect() {
 	return camera->get_viewport_rect();
 }

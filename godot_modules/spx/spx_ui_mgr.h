@@ -109,6 +109,8 @@ public:
 	SPX_BIND GdFloat get_rotation(GdObj obj);
 	SPX_BIND void set_rotation(GdObj obj, GdFloat value);
 	SPX_BIND GdVec2 get_canvas_scale(GdObj obj);
+	// 屏幕像素 → 节点父级坐标系（position 单位），逆变换处理平移/旋转/缩放。
+	SPX_BIND GdVec2 screen_to_parent(GdObj obj, GdVec2 screen_pos);
 
 	SPX_BIND GdBool get_flip(GdObj obj, GdBool horizontal);
 	SPX_BIND void set_flip(GdObj obj, GdBool horizontal, GdBool is_flip);

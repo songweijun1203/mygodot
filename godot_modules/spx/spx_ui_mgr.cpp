@@ -495,6 +495,11 @@ GdVec2 SpxUiMgr::get_canvas_scale(GdObj obj) {
 	return node->get_canvas_scale();
 }
 
+GdVec2 SpxUiMgr::screen_to_parent(GdObj obj, GdVec2 screen_pos) {
+	SPX_REQUIRE_UI_RETURN(GdVec2())
+	return node->screen_to_parent(screen_pos);
+}
+
 GdBool SpxUiMgr::get_flip(GdObj obj, GdBool horizontal) {
 	SPX_REQUIRE_UI_RETURN(GdBool())
 	return node->get_flip(horizontal);

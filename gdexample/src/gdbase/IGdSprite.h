@@ -15,6 +15,9 @@ public:
     virtual void SetTexture(const std::string &path) = 0;
     virtual void SetZIndex(int64_t z) = 0;
     virtual void SetPosition(const XVec2 &pos) = 0;
+
+    /// @brief 获取精灵的世界坐标系，这个是spx侧的坐标系，x轴向右 Y向上，与godot的Y坐标系相反
+    /// @return 
     virtual XVec2 GetPosition() const = 0;
     virtual void SetScale(const XVec2 &pos) = 0;
 

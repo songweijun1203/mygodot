@@ -25,6 +25,7 @@ public:
 
     sptr<ISprite> GetSprite(const std::string& name) override;
     sptr<ISprite> GetSprite(Object_t id) override;
+    std::vector<sptr<ISprite>> GetSprites() const override;
     sptr<ICamera> GetCamera() const override;
     sptr<IUiComponent> GetMonitor() const override;
     sptr<IUiComponent> GetUiask() const override;

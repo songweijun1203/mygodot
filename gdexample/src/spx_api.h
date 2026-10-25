@@ -234,6 +234,8 @@ typedef void (*GDExtensionSpxCameraGetGlobalCameraRect)(GdRect2 *ret_value);
 typedef void (*GDExtensionSpxCameraGetStageLimitsRect)(GdRect2 *ret_value);
 typedef void (*GDExtensionSpxCameraSetCameraLimit)(GdInt side, GdInt limit);
 typedef void (*GDExtensionSpxCameraSetCameraSmoothing)(GdBool enabled);
+typedef void (*GDExtensionSpxCameraWorldToScreen)(GdVec2 world_pos, GdVec2 *ret_value);
+typedef void (*GDExtensionSpxCameraScreenToWorld)(GdVec2 screen_pos, GdVec2 *ret_value);
 // SpxDebug
 typedef void (*GDExtensionSpxDebugDebugDrawCircle)(GdVec2 pos, GdFloat radius, GdColor color);
 typedef void (*GDExtensionSpxDebugDebugDrawRect)(GdVec2 pos, GdVec2 size, GdColor color);
@@ -550,6 +552,7 @@ typedef void (*GDExtensionSpxUiSetAnchorsPreset)(GdObj obj, GdInt value);
 typedef void (*GDExtensionSpxUiGetScale)(GdObj obj, GdVec2 *ret_value);
 typedef void (*GDExtensionSpxUiSetScale)(GdObj obj, GdVec2 value);
 typedef void (*GDExtensionSpxUiGetCanvasScale)(GdObj obj, GdVec2 *ret_value);
+typedef void (*GDExtensionSpxUiScreenToParent)(GdObj obj, GdVec2 screen_pos, GdVec2 *ret_value);
 typedef void (*GDExtensionSpxUiGetPosition)(GdObj obj, GdVec2 *ret_value);
 typedef void (*GDExtensionSpxUiSetPosition)(GdObj obj, GdVec2 value);
 typedef void (*GDExtensionSpxUiGetSize)(GdObj obj, GdVec2 *ret_value);
@@ -602,6 +605,8 @@ struct GDExtensionInterface {
 	GDExtensionSpxCameraGetStageLimitsRect camera_get_stage_limits_rect = nullptr;
 	GDExtensionSpxCameraSetCameraLimit camera_set_camera_limit = nullptr;
 	GDExtensionSpxCameraSetCameraSmoothing camera_set_camera_smoothing = nullptr;
+	GDExtensionSpxCameraWorldToScreen camera_world_to_screen = nullptr;
+	GDExtensionSpxCameraScreenToWorld camera_screen_to_world = nullptr;
 
 	// Debug
 	GDExtensionSpxDebugDebugDrawCircle debug_debug_draw_circle = nullptr;
@@ -926,6 +931,7 @@ struct GDExtensionInterface {
 	GDExtensionSpxUiGetScale ui_get_scale = nullptr;
 	GDExtensionSpxUiSetScale ui_set_scale = nullptr;
 	GDExtensionSpxUiGetCanvasScale ui_get_canvas_scale = nullptr;
+	GDExtensionSpxUiScreenToParent ui_screen_to_parent = nullptr;
 	GDExtensionSpxUiGetPosition ui_get_position = nullptr;
 	GDExtensionSpxUiSetPosition ui_set_position = nullptr;
 	GDExtensionSpxUiGetSize ui_get_size = nullptr;

@@ -33,6 +33,12 @@ XVec2 GdUiNode::GetCanvasScale() const
     return uiMgr->GetCanvasScale(GetId());
 }
 
+XVec2 GdUiNode::ScreenToParent(const XVec2 &screen_pos) const
+{
+    auto uiMgr = DataManger::getInstance().getUiMgr()->asDerived<UiMgr>();
+    return uiMgr->ScreenToParent(GetId(), screen_pos);
+}
+
 float GdUiNode::SetTextMaxWidth(const std::string &text, float width)
 {
     auto uiMgr = DataManger::getInstance().getUiMgr()->asDerived<UiMgr>();

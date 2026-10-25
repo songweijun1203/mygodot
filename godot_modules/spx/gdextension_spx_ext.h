@@ -238,6 +238,8 @@ typedef void (*GDExtensionSpxCameraGetGlobalCameraRect)(GdRect2 *ret_value);
 typedef void (*GDExtensionSpxCameraGetStageLimitsRect)(GdRect2 *ret_value);
 typedef void (*GDExtensionSpxCameraSetCameraLimit)(GdInt side, GdInt limit);
 typedef void (*GDExtensionSpxCameraSetCameraSmoothing)(GdBool enabled);
+typedef void (*GDExtensionSpxCameraWorldToScreen)(GdVec2 world_pos, GdVec2 *ret_value);
+typedef void (*GDExtensionSpxCameraScreenToWorld)(GdVec2 screen_pos, GdVec2 *ret_value);
 // SpxDebug
 typedef void (*GDExtensionSpxDebugDebugDrawCircle)(GdVec2 pos, GdFloat radius, GdColor color);
 typedef void (*GDExtensionSpxDebugDebugDrawRect)(GdVec2 pos, GdVec2 size, GdColor color);
@@ -554,6 +556,7 @@ typedef void (*GDExtensionSpxUiSetAnchorsPreset)(GdObj obj, GdInt value);
 typedef void (*GDExtensionSpxUiGetScale)(GdObj obj, GdVec2 *ret_value);
 typedef void (*GDExtensionSpxUiSetScale)(GdObj obj, GdVec2 value);
 typedef void (*GDExtensionSpxUiGetCanvasScale)(GdObj obj, GdVec2 *ret_value);
+typedef void (*GDExtensionSpxUiScreenToParent)(GdObj obj, GdVec2 screen_pos, GdVec2 *ret_value);
 typedef void (*GDExtensionSpxUiGetPosition)(GdObj obj, GdVec2 *ret_value);
 typedef void (*GDExtensionSpxUiSetPosition)(GdObj obj, GdVec2 value);
 typedef void (*GDExtensionSpxUiGetSize)(GdObj obj, GdVec2 *ret_value);

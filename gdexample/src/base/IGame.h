@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DataObject.h"
+#include <vector>
 
 namespace godot{
     class Node;
@@ -30,6 +31,7 @@ public:
     virtual sptr<ISprite> GetSprite(const std::string& name) =0;
     virtual sptr<ISprite> GetSprite(Object_t id) =0;
     virtual sptr<ICamera> GetCamera() const=0;
+    virtual std::vector<sptr<ISprite>> GetSprites() const =0;
     virtual sptr<IUiComponent> GetMonitor() const =0;
     virtual sptr<IUiComponent> GetUiask() const =0;
 };

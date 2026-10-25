@@ -22,4 +22,7 @@ public:
     void SetCameraLimit(int64_t side, int64_t limit) override;
     void SetCameraSmoothing(bool enabled) override;
 
+    XVec2 WorldToScreen(const XVec2 &world_pos) const override;
+    XVec2 ScreenToWorld(const XVec2 &screen_pos) const override;
+
 };

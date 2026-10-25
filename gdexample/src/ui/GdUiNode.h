@@ -19,6 +19,7 @@ class GdUiNode:public IGdUiNode{
     XVec2 GetScale()const override;
 
     XVec2 GetCanvasScale() const override;
+    XVec2 ScreenToParent(const XVec2 &screen_pos) const override;
 
     float SetTextMaxWidth(const std::string& text,float width) override;
 

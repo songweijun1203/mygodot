@@ -14,6 +14,8 @@ class UiMgr : public BaseManger {
     void SetScale(Object_t object_id, const XVec2 &scale);
     XVec2 GetScale(Object_t);
     XVec2 GetCanvasScale(Object_t);
+    // 屏幕像素 → 节点父级坐标系（SetPosition 可直接使用的单位）
+    XVec2 ScreenToParent(Object_t, const XVec2 &screen_pos);
     void SetPosition(Object_t object_id,const XVec2& scale);
     XVec2 GetPosition(Object_t object_id) const ;
 

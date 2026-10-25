@@ -13,6 +13,7 @@
 #include "camera/Camera.h"
 #include "spx_api.h"
 #include "other/GdPen.h"
+#include "base/IBubbleBase.h"
 
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -50,10 +51,8 @@ public:
     sptr<IUiComponent> monitor;
     sptr<IUiComponent> uiask;
     sptr<IUiComponent> uiSay;
-    sptr<IUiComponent> uiQuote;
     int64_t viewport_width;
     int64_t viewport_height;
-    sptr<GdAudio> audio;
 
     bool move_left = false;
     bool move_right = false;
@@ -135,7 +134,7 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
             label_ask->SetText("2134429530859045646456456456456666666666346734567375543457457347435734575437337354680456");
         }
     }
-
+#if 0
     // uisay节点创建
     {
         mData->uiSay = makeShareObject<UiSay>();
@@ -165,7 +164,7 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
 
     // uiquote节点
 
-#if 0
+
         mData->uiQuote = makeShareObject<UiQuote>();
         if (mData->uiQuote->CreateGdNode("res://engine/ui/UiQuote.tscn")){
             auto ui_quote =mData->uiQuote->asDerived<UiQuote>();
@@ -173,8 +172,8 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
 
             auto msg = ui_quote->GetChildUiNode(UiQuoteNodeType::labelMsg);
             auto des = ui_quote->GetChildUiNode(UiQuoteNodeType::labelDes);
-            msg->SetText("quto msg");
-            des->SetText("quto des");
+            msg->SetText("quote msg");
+            des->SetText("quote des");
             ui_quote->GetUiNode()->SetPosition(XVec2{100,100});
         }
 #endif
@@ -286,11 +285,12 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
 
     //音频测试
     {
-        mData->audio = makeShareObject<GdAudio>();
-        mData->audio->CreateAudio();
-        auto aid = mData->audio->PlayFollowCamera("res://assets/bgm.wav");
-        mData->audio->SetLoop(aid, true); 
-        mData->audio->SetVolume(0.8);
+        auto audio = player->GetOrCreateAudio();
+        //mData->audio = makeShareObject<GdAudio>();
+        audio->CreateAudio();
+        auto aid = audio->PlayFollowCamera("res://assets/bgm.wav");
+        audio->SetLoop(aid, true); 
+        audio->SetVolume(0.8);
     }
 }
 
@@ -327,6 +327,21 @@ void Game::OnEngineUpdate(float ddelta)
 
         auto r_w = label->SetTextMaxWidth("SetScratchValueOnlyLabelValueTextSetScratchValueOnlyLabelValueText", w - 4 - 18);
         mData->isMonitorInit = true;
+    }
+
+    {
+        //更新精灵的quote,临时测试
+        auto sprites =GetSprites();
+        for(auto s:sprites){
+            auto quote = s->GetQuoteBubble();
+            if(!quote || !s->GetGdSprite())
+                continue;
+            // 世界坐标 → 屏幕像素 → 除以 UI 画布缩放得 Control 局部坐标
+            auto screen = GetCamera()->WorldToScreen(s->GetGdSprite()->GetPosition());
+            auto ui_node = quote->GetUiComponent()->GetUiNode();
+            // 屏幕像素 → 父级坐标系：完整逆变换，节点自身缩放/父链平移均正确
+            ui_node->SetPosition(ui_node->ScreenToParent(screen));
+        }
     }
 }
 
@@ -512,6 +527,11 @@ sptr<ISprite> Game::GetSprite(Object_t id)
         }
     }
     return nullptr;
+}
+
+std::vector<sptr<ISprite>> Game::GetSprites() const
+{
+    return mData->sprites;
 }
 
 sptr<ICamera> Game::GetCamera() const

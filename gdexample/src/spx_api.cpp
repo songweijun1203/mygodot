@@ -43,6 +43,8 @@ void GDExtensionInterface::initialize(
 	camera_get_stage_limits_rect = resolve<GDExtensionSpxCameraGetStageLimitsRect>("spx_camera_get_stage_limits_rect");
 	camera_set_camera_limit = resolve<GDExtensionSpxCameraSetCameraLimit>("spx_camera_set_camera_limit");
 	camera_set_camera_smoothing = resolve<GDExtensionSpxCameraSetCameraSmoothing>("spx_camera_set_camera_smoothing");
+	camera_world_to_screen = resolve<GDExtensionSpxCameraWorldToScreen>("spx_camera_world_to_screen");
+	camera_screen_to_world = resolve<GDExtensionSpxCameraScreenToWorld>("spx_camera_screen_to_world");
 
 	// Debug
 	debug_debug_draw_circle = resolve<GDExtensionSpxDebugDebugDrawCircle>("spx_debug_debug_draw_circle");
@@ -367,6 +369,7 @@ void GDExtensionInterface::initialize(
 	ui_get_scale = resolve<GDExtensionSpxUiGetScale>("spx_ui_get_scale");
 	ui_set_scale = resolve<GDExtensionSpxUiSetScale>("spx_ui_set_scale");
 	ui_get_canvas_scale = resolve<GDExtensionSpxUiGetCanvasScale>("spx_ui_get_canvas_scale");
+	ui_screen_to_parent = resolve<GDExtensionSpxUiScreenToParent>("spx_ui_screen_to_parent");
 	ui_get_position = resolve<GDExtensionSpxUiGetPosition>("spx_ui_get_position");
 	ui_set_position = resolve<GDExtensionSpxUiSetPosition>("spx_ui_set_position");
 	ui_get_size = resolve<GDExtensionSpxUiGetSize>("spx_ui_get_size");
@@ -410,6 +413,8 @@ void GDExtensionInterface::initialize(
 			camera_get_stage_limits_rect != nullptr &&
 			camera_set_camera_limit != nullptr &&
 			camera_set_camera_smoothing != nullptr &&
+			camera_world_to_screen != nullptr &&
+			camera_screen_to_world != nullptr &&
 			debug_debug_draw_circle != nullptr &&
 			debug_debug_draw_rect != nullptr &&
 			debug_debug_draw_line != nullptr &&
@@ -708,6 +713,7 @@ void GDExtensionInterface::initialize(
 			ui_get_scale != nullptr &&
 			ui_set_scale != nullptr &&
 			ui_get_canvas_scale != nullptr &&
+			ui_screen_to_parent != nullptr &&
 			ui_get_position != nullptr &&
 			ui_set_position != nullptr &&
 			ui_get_size != nullptr &&

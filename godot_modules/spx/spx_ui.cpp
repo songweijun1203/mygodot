@@ -31,6 +31,7 @@
 #include "spx_ui.h"
 
 #include "scene/gui/label.h"
+#include "scene/main/viewport.h"
 
 #include "spx_abi.h"
 #include "spx_object_access.h"
@@ -404,6 +405,16 @@ void SpxUi::set_rotation(GdFloat value) {
 GdVec2 SpxUi::get_canvas_scale() {
 	auto scale = get_control()->get_global_transform_with_canvas().get_scale();
 	return GdVec2{scale.x, scale.y};
+}
+
+GdVec2 SpxUi::screen_to_parent(GdVec2 screen_pos) {
+	Control *ctl = get_control();
+	Control *parent = Object::cast_to<Control>(ctl->get_parent());
+	// 父级不是 Control（直接挂 CanvasLayer）时，父空间即视口屏幕空间。
+	const Transform2D m = parent != nullptr ? parent->get_global_transform_with_canvas()
+											: ctl->get_viewport()->get_final_transform();
+	const Vector2 local = m.affine_inverse().xform(Vector2(screen_pos.x, screen_pos.y));
+	return GdVec2{ local.x, local.y };
 }
 
 GdBool SpxUi::get_flip(GdBool horizontal) {

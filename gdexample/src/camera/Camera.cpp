@@ -120,3 +120,27 @@ void Camera::SetCameraSmoothing(bool enabled)
 
     api.camera_set_camera_smoothing(enabled ? 1 : 0);
 }
+
+XVec2 Camera::WorldToScreen(const XVec2 &world_pos) const
+{
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    if (api.camera_world_to_screen == nullptr) {
+        return {};
+    }
+
+    spx_api::GdVec2 screen{};
+    api.camera_world_to_screen(xutils::ToGdVec2(world_pos), &screen);
+    return ToXVec2(screen);
+}
+
+XVec2 Camera::ScreenToWorld(const XVec2 &screen_pos) const
+{
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    if (api.camera_screen_to_world == nullptr) {
+        return {};
+    }
+
+    spx_api::GdVec2 world{};
+    api.camera_screen_to_world(xutils::ToGdVec2(screen_pos), &world);
+    return ToXVec2(world);
+}

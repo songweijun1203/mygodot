@@ -90,6 +90,14 @@ XVec2 UiMgr::GetCanvasScale(Object_t object_id)
     return XVec2{ret_value.x, ret_value.y};
 }
 
+XVec2 UiMgr::ScreenToParent(Object_t object_id, const XVec2 &screen_pos)
+{
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    spx_api::GdVec2 ret_value;
+    api.ui_screen_to_parent(object_id, xutils::ToGdVec2(screen_pos), &ret_value);
+    return XVec2{ret_value.x, ret_value.y};
+}
+
 void UiMgr::SetPosition(Object_t object_id, const XVec2 &position)
 {
     auto &api = spx_api::GDExtensionInterface::get_instance();
