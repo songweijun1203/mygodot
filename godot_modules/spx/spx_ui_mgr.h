@@ -99,6 +99,8 @@ public:
 	SPX_BIND GdInt get_anchors_preset(GdObj obj);
 	SPX_BIND void set_anchors_preset(GdObj obj, GdInt value);
 	SPX_BIND GdVec2 get_scale(GdObj obj);
+	// Returns the effective canvas scale of the Control represented by obj.
+	SPX_BIND GdVec2 get_canvas_scale(GdObj obj);
 	SPX_BIND void set_scale(GdObj obj, GdVec2 value);
 	SPX_BIND GdVec2 get_position(GdObj obj);
 	SPX_BIND void set_position(GdObj obj, GdVec2 value);
@@ -108,7 +110,6 @@ public:
 	SPX_BIND void set_global_position(GdObj obj, GdVec2 value);
 	SPX_BIND GdFloat get_rotation(GdObj obj);
 	SPX_BIND void set_rotation(GdObj obj, GdFloat value);
-	SPX_BIND GdVec2 get_canvas_scale(GdObj obj);
 	// 屏幕像素 → 节点父级坐标系（position 单位），逆变换处理平移/旋转/缩放。
 	SPX_BIND GdVec2 screen_to_parent(GdObj obj, GdVec2 screen_pos);
 

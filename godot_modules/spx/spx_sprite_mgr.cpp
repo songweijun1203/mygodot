@@ -59,7 +59,7 @@
 #include <algorithm>
 #include <vector>
 
-#define DEFAULT_COLLISION_ALPHA_THRESHOLD 0.05
+#define DEFAULT_COLLISION_ALPHA_THRESHOLD 0.007
 
 
 StringName SpxSpriteMgr::default_texture_anim;
@@ -90,6 +90,7 @@ using SpxPixelQuery::Layer;
 using SpxPixelQuery::Snapshot;
 
 bool capture_sprite_pixels(SpxSprite *p_sprite, Snapshot &r_snapshot, bool p_require_visible, bool p_apply_collision_alpha) {
+	// 把当前帧纹理、世界变换和可选的透明效果冻结为一次查询快照。
 	if (!p_sprite || (p_require_visible && !p_sprite->is_visible_in_tree())) {
 		return false;
 	}
@@ -97,6 +98,7 @@ bool capture_sprite_pixels(SpxSprite *p_sprite, Snapshot &r_snapshot, bool p_req
 }
 
 bool check_pixel_collision(SpxSprite *p_a, SpxSprite *p_b, GdFloat p_alpha_threshold, int p_step, SpxPixelQuery::ImageCache *p_cache = nullptr) {
+	// touching(sprite) 的像素模式终点：双方都必须可见；角色自身的 ghost 效果不参与轮廓判断。
 	Snapshot query_a;
 	Snapshot query_b;
 	if (!capture_sprite_pixels(p_a, query_a, true, false) ||
@@ -104,18 +106,23 @@ bool check_pixel_collision(SpxSprite *p_a, SpxSprite *p_b, GdFloat p_alpha_thres
 		return false;
 	}
 
+	// 先求两个世界包围盒的整数像素交集；不相交时无需读取 CPU 图片。
 	const Rect2i overlap_rect = SpxPixelQuery::overlap(query_a.bounds, query_b.bounds);
-	if (!overlap_rect.has_area() || !SpxPixelQuery::load_image(query_a, p_cache) || !SpxPixelQuery::load_image(query_b, p_cache)) {
+	if (!overlap_rect.has_area()) {
 		return false;
 	}
-	return SpxPixelQuery::any_pixel_center(overlap_rect, p_step, [&](const Vector2 &sample_pos) {
-		Color color_a;
-		if (!SpxPixelQuery::sample(query_a, sample_pos, color_a) || color_a.a <= p_alpha_threshold) {
+
+	// 步长 1 已经是最终精度，只准备 CPU 图片并直接逐像素检测，避免无意义地构建金字塔。
+	if (p_step <= 1) {
+		if (!SpxPixelQuery::load_image(query_a, p_cache) || !SpxPixelQuery::load_image(query_b, p_cache)) {
 			return false;
 		}
-		Color color_b;
-		return SpxPixelQuery::sample(query_b, sample_pos, color_b) && color_b.a > p_alpha_threshold;
-	});
+	} else if (!SpxPixelQuery::ensure_alpha_pyramid(query_a, p_cache) || !SpxPixelQuery::ensure_alpha_pyramid(query_b, p_cache)) {
+		// 步长 2/4 分别从 2x2/4x4 世界块开始排除，因此双方都需要 Alpha 金字塔。
+		return false;
+	}
+
+	return SpxPixelQuery::alpha_overlaps(query_a, query_b, overlap_rect, p_alpha_threshold, p_step);
 }
 
 } // namespace
@@ -123,7 +130,7 @@ bool check_pixel_collision(SpxSprite *p_a, SpxSprite *p_b, GdFloat p_alpha_thres
 void SpxSpriteMgr::on_awake() {
 	default_texture_anim = "default";
 
-	// Initialize pixel collision sampling step with default value of 2 (good balance between performance and accuracy)
+	// 默认从 2x2 世界块开始 Alpha 金字塔排除，并在候选块内细化到单像素确认。
 	pixel_collision_sampling_step = 2;
 
 	dont_destroy_root = memnew(Node2D);
@@ -154,6 +161,8 @@ void SpxSpriteMgr::on_destroy() {
 	id_objects.clear();
 	bounding_collision_pairs.clear();
 	pixel_collision_pairs.clear();
+	// Manager 销毁后不再有查询需要这些纹理数据，释放缓存持有的纹理、图片和金字塔引用。
+	pixel_image_cache.clear();
 	if (sprite_root != nullptr) {
 		sprite_root->queue_free();
 		sprite_root = nullptr;
@@ -417,6 +426,8 @@ void SpxSpriteMgr::destroy_all_sprites() {
 	id_objects.clear();
 	bounding_collision_pairs.clear();
 	pixel_collision_pairs.clear();
+	// 全部精灵销毁后不再保留旧项目的像素数据；on_reset() 也通过本函数完成清理。
+	pixel_image_cache.clear();
 }
 
 GdInt SpxSpriteMgr::clone_sprite(GdObj obj) {
@@ -959,21 +970,26 @@ GdBool SpxSpriteMgr::is_trigger_enabled(GdObj obj) {
 }
 
 GdBool SpxSpriteMgr::check_collision_with_sprite(GdObj obj, GdObj obj_b, GdFloat alpha_threshold, GdBool use_pixel_perfect) {
+	// Godot 侧 touching(sprite) 业务入口：先把两个 Go 对象 ID 解析为 SpxSprite。
 	SPX_REQUIRE_SPRITE_RETURN(false)
 	SPX_REQUIRE_TARGET_SPRITE_RETURN(obj_b, false)
 	if (!sprite->is_visible_in_tree() || !sprite_target->is_visible_in_tree()) {
 		return false;
 	}
 
-	// If not using pixel-perfect collision, use simple collider2d collision detection
+	// Go 侧在项目启用 physics 时传 false，此时使用 Godot Shape2D，不读取纹理像素。
 	if (!use_pixel_perfect) {
 		return sprite->check_collision(sprite_target, false, false);
 	}
 
-	return check_pixel_collision(sprite, sprite_target, alpha_threshold, pixel_collision_sampling_step);
+	// 未启用 physics 时传 true，进入当前帧纹理的 Alpha 碰撞：步长 1 直接逐像素检查，
+	// 步长 2/4 分别从 2x2/4x4 世界块开始金字塔细化。
+	// 使用 Manager 级缓存，使主动查询可以和自动碰撞事件复用同版本的图片及 Alpha 金字塔。
+	return check_pixel_collision(sprite, sprite_target, alpha_threshold, pixel_collision_sampling_step, &pixel_image_cache);
 }
 
 GdBool SpxSpriteMgr::check_collision_by_color(GdObj obj, GdColor color, GdFloat color_threshold, GdFloat alpha_threshold) {
+	// Godot 侧 touchingColor(targetColor) 入口：自身只作为非透明遮罩，场景合成色匹配目标色。
 	const GdFloat threshold_sq = color_threshold * color_threshold;
 	return _check_scene_color_collision(obj,
 			[=](GdColor self) { return !(self.a <= alpha_threshold); },
@@ -981,6 +997,7 @@ GdBool SpxSpriteMgr::check_collision_by_color(GdObj obj, GdColor color, GdFloat 
 }
 
 GdBool SpxSpriteMgr::check_collision_by_colors(GdObj obj, GdColor sprite_color, GdColor target_color, GdFloat color_threshold, GdFloat alpha_threshold) {
+	// Godot 侧 touchingColor(spriteColor, targetColor) 入口：自身颜色和场景颜色必须在同一点同时匹配。
 	const GdFloat threshold_sq = color_threshold * color_threshold;
 	return _check_scene_color_collision(obj,
 			[=](GdColor self) { return !(self.a <= alpha_threshold) && !(color_rgb_distance_squared(sprite_color, self) >= threshold_sq); },
@@ -997,7 +1014,7 @@ GdBool SpxSpriteMgr::_check_scene_color_collision(GdObj obj, ColorMatchFunc self
 	SPX_REQUIRE_SPRITE_RETURN(false)
 
 	Snapshot self_query;
-	// Scratch uses the caller's silhouette/color as the query mask even when ghosted or hidden.
+	// Scratch 感知以调用者原始造型作为遮罩：即使隐藏或设置 ghost，也读取自身造型颜色。
 	if (!capture_sprite_pixels(sprite, self_query, false, false)) {
 		return false;
 	}
@@ -1006,6 +1023,7 @@ GdBool SpxSpriteMgr::_check_scene_color_collision(GdObj obj, ColorMatchFunc self
 	}
 	std::vector<Layer> scene_queries;
 	scene_queries.reserve((size_t)id_objects.size() + 1);
+	// 收集场景中的其他可见精灵。这里只保留与调用者包围盒相交的候选图层。
 	for (const auto &item : id_objects) {
 		SpxSprite *candidate = item.value;
 		if (candidate == nullptr || candidate == sprite || candidate->is_queued_for_deletion()) {
@@ -1013,6 +1031,7 @@ GdBool SpxSpriteMgr::_check_scene_color_collision(GdObj obj, ColorMatchFunc self
 		}
 
 		Layer query;
+		// 对“其他精灵”应用 ghost 透明度，因为它们是被看到的场景内容。
 		if (!capture_sprite_pixels(candidate, query.pixel_query, true, true)) {
 			continue;
 		}
@@ -1031,14 +1050,17 @@ GdBool SpxSpriteMgr::_check_scene_color_collision(GdObj obj, ColorMatchFunc self
 	SpxEngine *engine = SpxEngine::get_singleton();
 	SpxPenMgr *pen = engine != nullptr ? engine->get_pen() : nullptr;
 	Layer pen_layer;
+	// 画笔轨迹不是普通 SpxSprite，需要从离屏画布单独抓取为一个像素图层。
 	if (pen != nullptr && pen->capture(self_query.bounds, pen_layer.pixel_query)) {
 		pen_layer.order = Layer::PEN;
 		scene_queries.push_back(std::move(pen_layer));
 	}
+	// 按前后顺序排列后，composite 会从最前层向后做 Alpha 合成。
 	std::sort(scene_queries.begin(), scene_queries.end(), [](const Layer &a, const Layer &b) {
 		return a.in_front_of(b);
 	});
 
+	// 在调用者包围盒内按固定步长采样：先验证自身遮罩/颜色，再计算该点最终场景颜色。
 	return SpxPixelQuery::any_pixel_center(SpxPixelQuery::pixel_centers(self_query.bounds), pixel_collision_sampling_step, [&](const Vector2 &sample_pos) {
 		Color self_color;
 		return SpxPixelQuery::sample_premultiplied(self_query, sample_pos, self_color) &&
@@ -1153,35 +1175,50 @@ void SpxSpriteMgr::_remove_collision_pairs_for_sprite(GdObj obj) {
 }
 
 void SpxSpriteMgr::_check_pixel_collision_events() {
+	// on_update() 每帧都会调用本函数，但只有同时满足以下条件时才执行像素级窄阶段：
+	// 1. 当前项目启用了像素碰撞事件；
+	// 2. Godot 的碰撞形状宽阶段已经产生了至少一对候选精灵。
+	// bounding_collision_pairs 只说明两个碰撞形状有重叠，不代表双方的不透明像素真的重叠。
+	// 它由 Area2D 的 area_entered/area_exited 信号通过 on_trigger_enter/on_trigger_exit 自动维护。
 	if (!physicsMgr->is_collision_by_pixel || bounding_collision_pairs.empty()) {
 		return;
 	}
 
+	// 先记录本轮检测产生的状态变化，遍历结束后再发送回调。
+	// 这样回调中的脚本即使销毁精灵或修改碰撞状态，也不会破坏下面正在使用的迭代器。
 	Vector<TriggerPair> enter_triggers;
 	Vector<TriggerPair> exit_triggers;
-	SpxPixelQuery::ImageCache image_cache;
 
+	// 遍历 Godot 碰撞形状宽阶段给出的所有候选对，再执行真正的逐像素窄阶段。
 	for (auto it = bounding_collision_pairs.begin(); it != bounding_collision_pairs.end();) {
 		const TriggerPair trigger = *it;
+		// 候选集合保存的是对象 ID；每轮都重新解析，防止精灵已在上一帧之后被销毁。
 		SpxSprite *sprite1 = get_sprite(trigger.id1);
 		SpxSprite *sprite2 = get_sprite(trigger.id2);
 		if (sprite1 == nullptr || sprite2 == nullptr) {
+			// 任一对象已经不存在时，同时清理精确碰撞状态和宽阶段候选状态。
 			_erase_pixel_collision_pair(trigger);
 			it = bounding_collision_pairs.erase(it);
 			continue;
 		}
 
-		if (check_pixel_collision(sprite1, sprite2, DEFAULT_COLLISION_ALPHA_THRESHOLD, pixel_collision_sampling_step, &image_cache)) {
+		// check_pixel_collision() 会先计算纹理世界包围盒交集，再通过 Manager 级缓存
+		// 跨候选对、跨帧以及跨主动查询复用同版本纹理数据，最后判断双方 Alpha 像素是否真的重叠。
+		if (check_pixel_collision(sprite1, sprite2, DEFAULT_COLLISION_ALPHA_THRESHOLD, pixel_collision_sampling_step, &pixel_image_cache)) {
+			// pixel_collision_pairs 保存“上一轮已经处于精确碰撞中”的状态。
+			// insert 返回 true 说明该对本轮刚从不碰撞变为碰撞，只在此时产生 enter 事件。
 			if (pixel_collision_pairs.insert(trigger).second) {
 				enter_triggers.push_back(trigger);
 			}
 		} else if (_erase_pixel_collision_pair(trigger)) {
+			// 只有上一轮确实处于精确碰撞中、而本轮不再碰撞时，才产生 exit 事件。
 			exit_triggers.push_back(trigger);
 		}
 
 		++it;
 	}
 
+	// 所有集合遍历完成后再通知 Go/SPX 层，避免回调重入影响上面的候选对遍历。
 	for (const auto &trigger : exit_triggers) {
 		_notify_pixel_collision_exit(trigger);
 	}

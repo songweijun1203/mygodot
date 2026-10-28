@@ -68,6 +68,8 @@ class SpxUi {
 	ObjectID binding_id;
 	GdObj gid = 0;
 	GdInt type = 0;
+	Size2 text_custom_minimum_size;
+	bool text_custom_minimum_size_initialized = false;
 
 public:
 	~SpxUi();
@@ -121,6 +123,9 @@ public:
 	void set_anchors_preset(GdInt value);
 
 	GdVec2 get_scale();
+	// Returns the effective Control scale in canvas coordinates, including
+	// scales inherited from parent Controls and the canvas layer.
+	GdVec2 get_canvas_scale();
 	void set_scale(GdVec2 value);
 	GdVec2 get_position();
 	void set_position(GdVec2 value);
@@ -131,7 +136,6 @@ public:
 	void set_global_position(GdVec2 value);
 	GdFloat get_rotation();
 	void set_rotation(GdFloat value);
-	GdVec2 get_canvas_scale();
 	// 屏幕像素坐标 → 本节点父级坐标系（position 可直接使用的单位）。
 	// 用父链 global canvas transform 的逆变换，平移/旋转/缩放全部正确；
 	// 区别于 get_canvas_scale() 的"仅除缩放"简化版，不受节点自身 scale 干扰。

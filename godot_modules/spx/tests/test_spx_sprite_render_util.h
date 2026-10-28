@@ -182,6 +182,36 @@ struct VisualFixture {
 	}
 };
 
+TEST_CASE("[SceneTree][SPX] Bitmap and SVG visuals select their sampling filters") {
+	REQUIRE_FALSE(SpxEngine::is_initialized());
+
+	VisualFixture fixture;
+	fixture.create_clip("bitmap.svg", fixture.png_path, fixture.png_path);
+	fixture.create_clip("svg.png", fixture.svg_path, fixture.svg_path);
+	SpxSprite *sprite = fixture.create_sprite();
+	const CharString png_path = fixture.png_path.utf8();
+	const CharString svg_path = fixture.svg_path.utf8();
+
+	sprite->set_texture(png_path.get_data());
+	CHECK(sprite->get_anim2d()->get_texture_filter() == CanvasItem::TEXTURE_FILTER_NEAREST);
+
+	sprite->set_texture(svg_path.get_data());
+	CHECK(sprite->get_anim2d()->get_texture_filter() == CanvasItem::TEXTURE_FILTER_LINEAR);
+
+	sprite->set_texture_atlas(png_path.get_data(), Rect2(1, 1, 4, 3));
+	CHECK(sprite->get_anim2d()->get_texture_filter() == CanvasItem::TEXTURE_FILTER_NEAREST);
+
+	sprite->set_texture_atlas(svg_path.get_data(), Rect2(1, 1, 4, 3));
+	CHECK(sprite->get_anim2d()->get_texture_filter() == CanvasItem::TEXTURE_FILTER_LINEAR);
+
+	// Sampling follows the frame source, not the animation name's extension.
+	sprite->play_anim("bitmap.svg", 1, false, false);
+	CHECK(sprite->get_anim2d()->get_texture_filter() == CanvasItem::TEXTURE_FILTER_NEAREST);
+
+	sprite->play_anim("svg.png", 1, false, false);
+	CHECK(sprite->get_anim2d()->get_texture_filter() == CanvasItem::TEXTURE_FILTER_LINEAR);
+}
+
 TEST_CASE("[SceneTree][SPX] Fractional SVG render bounds and pixel queries share logical geometry") {
 	REQUIRE_FALSE(SpxEngine::is_initialized());
 	VisualFixture fixture;
@@ -493,6 +523,33 @@ TEST_CASE("[SceneTree][SPX] Color sensing filters the source and excludes it fro
 	CHECK_FALSE(fixture.sprites->check_collision_by_colors(id, Color(1, 0, 0), Color(0, 0, 1), 0.01, 1.0));
 	other->hide();
 	CHECK_FALSE(fixture.sprites->check_collision_by_color(id, Color(0, 0, 1), 0.01, 0.99));
+}
+
+TEST_CASE("[SceneTree][SPX] Color sensing honors the configured color threshold") {
+	REQUIRE_FALSE(SpxEngine::is_initialized());
+	VisualFixture fixture;
+	fixture.resources->set_game_datas(fixture.png_path.get_base_dir(), Vector<String>());
+	SpxSprite *self = fixture.create_sprite();
+	self->set_texture("spx_visual.png");
+
+	Ref<Image> near_color = Image::create_empty(8, 6, false, Image::FORMAT_RGBA8);
+	near_color->fill(Color(1, 0.03, 0));
+	Ref<SpriteFrames> near_frames;
+	near_frames.instantiate();
+	near_frames->add_frame("default", ImageTexture::create_from_image(near_color));
+	SpxSprite *other = fixture.create_sprite();
+	other->get_anim2d()->set_sprite_frames(near_frames);
+
+	const GdObj id = self->get_gid();
+	CHECK(fixture.sprites->check_collision_by_color(id, Color(1, 0, 0), 0.035, 0.99));
+
+	Ref<Image> far_color = Image::create_empty(8, 6, false, Image::FORMAT_RGBA8);
+	far_color->fill(Color(1, 0.04, 0));
+	Ref<SpriteFrames> far_frames;
+	far_frames.instantiate();
+	far_frames->add_frame("default", ImageTexture::create_from_image(far_color));
+	other->get_anim2d()->set_sprite_frames(far_frames);
+	CHECK_FALSE(fixture.sprites->check_collision_by_color(id, Color(1, 0, 0), 0.035, 0.99));
 }
 
 TEST_CASE("[SceneTree][SPX] Scene animation libraries survive cloning and preserve from-end playback") {

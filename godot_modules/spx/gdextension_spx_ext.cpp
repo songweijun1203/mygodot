@@ -64,6 +64,7 @@ static void gdextension_spx_global_free_string(GdString value) {
 static void gdextension_spx_global_register_callbacks(GDExtensionSpxCallbackInfoPtr callback_ptr) {
 	SpxEngine::register_callbacks(callback_ptr);
 }
+// 以下函数是 Go Native 进入 Godot manager 的 ABI 入口，只负责参数和返回值转发。
 static void gdextension_spx_audio_stop_all() {
 	audioMgr->stop_all();
 }
@@ -1276,13 +1277,8 @@ static void gdextension_spx_ui_set_text(GdObj obj, GdString text) {
 	uiMgr->set_text(obj, text);
 }
 
-static void gdextension_spx_ui_set_text_max_width(
-        GdObj obj,
-        GdString text,
-        GdFloat max_width,
-        GdFloat *ret_value) {
-    *ret_value =
-        uiMgr->set_text_max_width(obj, text, max_width);
+static void gdextension_spx_ui_set_text_max_width(GdObj obj, GdString text, GdFloat max_width, GdFloat *ret_val) {
+	*ret_val = uiMgr->set_text_max_width(obj, text, max_width);
 }
 
 static void gdextension_spx_ui_set_list_items(GdObj obj, GdString label, GdArray items, GdColor color) {
@@ -1377,12 +1373,12 @@ static void gdextension_spx_ui_get_scale(GdObj obj, GdVec2 *ret_val) {
 	*ret_val = uiMgr->get_scale(obj);
 }
 
-static void gdextension_spx_ui_set_scale(GdObj obj, GdVec2 value) {
-	uiMgr->set_scale(obj, value);
-}
-
 static void gdextension_spx_ui_get_canvas_scale(GdObj obj, GdVec2 *ret_val) {
 	*ret_val = uiMgr->get_canvas_scale(obj);
+}
+
+static void gdextension_spx_ui_set_scale(GdObj obj, GdVec2 value) {
+	uiMgr->set_scale(obj, value);
 }
 
 static void gdextension_spx_ui_screen_to_parent(GdObj obj, GdVec2 screen_pos, GdVec2 *ret_val) {
@@ -1760,8 +1756,8 @@ void gdextension_spx_setup_interface() {
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_anchors_preset);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_set_anchors_preset);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_scale);
-	REGISTER_SPX_INTERFACE_FUNC(spx_ui_set_scale);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_canvas_scale);
+	REGISTER_SPX_INTERFACE_FUNC(spx_ui_set_scale);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_screen_to_parent);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_get_position);
 	REGISTER_SPX_INTERFACE_FUNC(spx_ui_set_position);

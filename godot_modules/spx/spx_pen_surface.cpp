@@ -334,6 +334,7 @@ bool SpxPenSurface::_is_render_pending() const {
 }
 
 bool SpxPenSurface::capture(const Rect2 &p_query_bounds, SpxPixelQuery::Snapshot &r_snapshot) {
+	// touchingColor 收集画笔图层时进入这里；查询范围与画布不相交就不进行 GPU 回读。
 	r_snapshot = SpxPixelQuery::Snapshot();
 	if (render_target == nullptr || !is_inside_tree()) {
 		return false;
@@ -344,6 +345,7 @@ bool SpxPenSurface::capture(const Rect2 &p_query_bounds, SpxPixelQuery::Snapshot
 		return false;
 	}
 	r_snapshot.inverse_transform = get_global_transform().affine_inverse();
+	// 将尚未提交的画笔命令刷入离屏画布，保证本次感知能看到当前脚本刚画出的内容。
 	flush();
 	if (collision_image.is_null()) {
 		RenderingServer *server = RenderingServer::get_singleton();
@@ -362,6 +364,7 @@ bool SpxPenSurface::capture(const Rect2 &p_query_bounds, SpxPixelQuery::Snapshot
 	}
 	r_snapshot.image = collision_image;
 	r_snapshot.image_size = collision_image->get_size();
+	// Godot 透明渲染目标返回预乘 Alpha 的 RGB，合成时不能再次乘原始 Alpha。
 	r_snapshot.image_premultiplied = true;
 	return true;
 }

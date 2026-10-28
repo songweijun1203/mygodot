@@ -192,6 +192,7 @@ CollisionShape2D *SpxSprite::get_collider(bool p_is_trigger) {
 }
 
 GdBool SpxSprite::check_collision(SpxSprite *p_other, GdBool p_is_src_trigger, GdBool p_is_dst_trigger) {
+	// touching(sprite) 在项目启用 physics 时最终到达这里，使用双方 collider/trigger 的 Shape2D。
 	if (p_other == nullptr) {
 		return false;
 	}
@@ -206,6 +207,7 @@ GdBool SpxSprite::check_collision(SpxSprite *p_other, GdBool p_is_src_trigger, G
 		return false;
 	}
 
+	// 由 Godot Shape2D::collide 根据两个形状及其全局变换给出最终结果。
 	return this_shape->get_shape()->collide(this_shape->get_global_transform(), other_shape->get_shape(), other_shape->get_global_transform());
 }
 

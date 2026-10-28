@@ -36,6 +36,7 @@
 #include "scene/2d/animated_sprite_2d.h"
 #include "spx_manager.h"
 #include "spx_layer_sorter.h"
+#include "spx_pixel_query.h"
 #include <functional>
 #include <unordered_set>
 
@@ -94,19 +95,22 @@ private:
 
 	std::unordered_set<TriggerPair> bounding_collision_pairs;
 	std::unordered_set<TriggerPair> pixel_collision_pairs;
+	// 两条精灵像素碰撞路径共享的纹理数据缓存：
+	// Go 主动发起的 touching(sprite) 查询和 Godot 每帧处理的像素碰撞事件，
+	// 都在这里按纹理及其内容版本复用 CPU Image 和 Alpha 金字塔。
+	SpxPixelQuery::ImageCache pixel_image_cache;
 
 	Node *dont_destroy_root = nullptr;
 	Node *sprite_root = nullptr;
 
-	// Pixel-perfect collision sampling step: check every N pixels instead of every pixel
-	// Higher values = better performance but lower accuracy
-	// 1 = check every pixel (most accurate, slowest)
-	// 2 = check every 2 pixels (good balance)
-	// 3+ = faster but may miss small collisions
+	// 像素查询的采样步长。两个精灵的 Alpha 碰撞在步长 1 时直接逐像素检查，
+	// 步长 2/4 时分别从 2x2/4x4 世界块开始金字塔细化；颜色查询仍按固定步长采样。
 	int pixel_collision_sampling_step;
 
 	static void _apply_transform(SpxSprite *sprite, GdVec2 pos, GdFloat rot, GdVec2 scale, GdBool visible, GdVec2 pivot);
+	// 遍历其他精灵并对两个纹理执行逐点谓词，check_collision_by_alpha 由此进入。
 	GdBool _check_collision(GdObj obj, ColorCheckFunc check_func);
+	// 收集其他精灵、画笔和背景的可见像素并合成场景颜色，touchingColor 由此进入。
 	GdBool _check_scene_color_collision(GdObj obj, ColorMatchFunc self_matches, ColorMatchFunc scene_matches);
 	void _notify_pixel_collision_enter(const TriggerPair &pair);
 	void _notify_pixel_collision_exit(const TriggerPair &pair, GdObj skip_id = NULL_OBJECT_ID);

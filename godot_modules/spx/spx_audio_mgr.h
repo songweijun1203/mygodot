@@ -68,8 +68,8 @@ public:
 	// 销毁音频组 obj：组内所有播放立即停止并回收，该组名下所有 aid 随之失效。
 	SPX_BIND void destroy_audio(GdObj obj);
 
-	// 组默认音高倍率（1.0=原速，2.0=快一倍且升调）。
-	// 只对之后的 play 生效，不改变正在播放的 voice。
+	// 组音高倍率（1.0=原速，2.0=快一倍且升调）。
+	// 同时更新当前正在播放或暂停的 voice，之后新建的播放也会继承该值。
 	SPX_BIND void set_pitch(GdObj obj, GdFloat pitch);
 	SPX_BIND GdFloat get_pitch(GdObj obj);
 	// 组声像：-1 全左、0 居中、1 全右（实现为总线挂 AudioEffectPanner）。
