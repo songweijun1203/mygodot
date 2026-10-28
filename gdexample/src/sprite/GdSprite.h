@@ -45,6 +45,9 @@ public:
     // 施力
     void AddForce(const XVec2 &force) override;
     void AddImpulse(const XVec2 &impulse) override;
+
+    bool TouchingColor(const XVec4& color,float color_threshold, float alpha_threshold) override;
+    bool TouchingSprite(sptr<IGdSprite> other, float alpha_threshold, bool use_pixel_perfect) override;
 protected:
     Object_t id;
 };

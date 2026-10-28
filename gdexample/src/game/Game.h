@@ -29,6 +29,13 @@ public:
     sptr<ICamera> GetCamera() const override;
     sptr<IUiComponent> GetMonitor() const override;
     sptr<IUiComponent> GetUiask() const override;
+private:
+    void initMonitor();
+    void updateBubble();
+    void initPlayer();
+    void initAsk();
+    void initBackGround();
+    void initEnamy();
 protected:
     class Internal;
     std::unique_ptr<Internal> mData;

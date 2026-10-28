@@ -119,4 +119,9 @@ public:
     // 施力
     void AddForce(Object_t id,const XVec2 &force);
     void AddImpulse(Object_t id,const XVec2 &impulse);
+
+    bool CheckCollisionWithSprite(Object_t obj, Object_t obj_b, float alpha_threshold, bool use_pixel_perfect);
+
+    bool CheckCollisionByColor(Object_t obj, const XVec4 color, float color_threshold, float alpha_threshold);
+
 };

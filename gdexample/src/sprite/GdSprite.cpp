@@ -172,6 +172,24 @@ void GdSprite::AddImpulse(const XVec2 &impulse)
     }
 }
 
+bool GdSprite::TouchingColor(const XVec4 &color,float color_threshold, float alpha_threshold)
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->CheckCollisionByColor(GetID(),color,color_threshold,alpha_threshold);
+    }
+    return false;
+}
+
+bool GdSprite::TouchingSprite(sptr<IGdSprite> other, float alpha_threshold, bool use_pixel_perfect)
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->CheckCollisionWithSprite(GetID(),other->GetID(),alpha_threshold,use_pixel_perfect);
+    }
+    return false;
+}
+
 void GdSprite::SetColliderCircle(const XVec2 &center, float radius)
 {
     if (auto sprite_mgr = GetSpriteMgr())

@@ -259,6 +259,28 @@ void SpriteMgr::AddImpulse(Object_t id, const XVec2 &impulse)
     api.sprite_add_impulse(id,xutils::ToGdVec2(impulse));
 }
 
+bool SpriteMgr::CheckCollisionWithSprite(Object_t obj, Object_t obj_b, float alpha_threshold, bool use_pixel_perfect)
+{
+     auto &api = spx_api::GDExtensionInterface::get_instance();
+     spx_api::GdBool ret;
+     api.sprite_check_collision_with_sprite(obj,obj_b,alpha_threshold,use_pixel_perfect,&ret);
+     return ret;
+}
+
+bool SpriteMgr::CheckCollisionByColor(Object_t obj, const XVec4 color, float color_threshold, float alpha_threshold)
+{
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    spx_api::GdBool ret;
+    api.sprite_check_collision_by_color(
+        obj,
+        xutils::ToGdColor(color),
+        color_threshold,
+        alpha_threshold,
+        &ret
+    );
+    return ret;
+}
+
 void SpriteMgr::SetColliderCircle(Object_t id, const XVec2 &center, float radius)
 {
     if (id == 0) {

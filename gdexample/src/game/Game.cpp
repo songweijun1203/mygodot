@@ -74,25 +74,6 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
 {
     mData->root = SpxEngineNode;
     {
-        godot::Viewport *viewport = nullptr;
-
-        // 启动回调可能早于 SpxEngineNode 完成入树，节点自身的
-        // get_viewport() 此时可能暂时返回空指针。
-        if (SpxEngineNode != nullptr)
-        {
-            viewport = SpxEngineNode->get_viewport();
-
-            if (viewport == nullptr)
-            {
-                if (auto *tree = SpxEngineNode->get_tree(); tree != nullptr)
-                {
-                    viewport = tree->get_root();
-                }
-            }
-        }
-    }
-
-    {
         auto *settings = godot::ProjectSettings::get_singleton();
 
         const int64_t design_width = static_cast<int64_t>(
@@ -107,76 +88,11 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
         mData->viewport_width = design_width;
         mData->viewport_height = design_height;
     }
-    // 监视器节点 创建
-    {
-        mData->monitor = makeShareObject<Monitor>();
-        mData->monitor->CreateGdNode("res://engine/ui/UiMonitor.tscn");
-        mData->monitor->BindVariantNodes();
 
-        mData->monitor->GetUiNode()->SetVisible(false);
-        mData->monitor->GetUiNode()->SetScale(XVec2{3, 3});
-    }
+    initPlayer();
 
-    // uiask节点创建
-    {
-        mData->uiask = makeShareObject<UiAsk>();
-        auto uiask = mData->uiask->asDerived<UiAsk>();
-        if (mData->uiask->CreateGdNode("res://engine/ui/UiAsk.tscn"))
-        {
-            mData->uiask->GetUiNode()->SetVisible(false);
-            mData->uiask->BindVariantNodes();
-            auto ask_body = uiask->GetChildUiNode(UiAskNodeType::askBody);
-            if (ask_body)
-            {
-                ask_body->SetVisible(true);
-            }
-            auto label_ask = uiask->GetChildUiNode(UiAskNodeType::askLabel);
-            label_ask->SetText("2134429530859045646456456456456666666666346734567375543457457347435734575437337354680456");
-        }
-    }
-#if 0
-    // uisay节点创建
-    {
-        mData->uiSay = makeShareObject<UiSay>();
-        if (mData->uiSay->CreateGdNode("res://engine/ui/UiSay.tscn"))
-        {
-            auto ui_say = mData->uiSay->asDerived<UiSay>();
+    initAsk();
 
-            ui_say->BindVariantNodes();
-            auto leftSay = ui_say->GetChildUiNode(UiSayLeftOrRight::left, UiSayOrThink::say);
-            auto leftThink = ui_say->GetChildUiNode(UiSayLeftOrRight::left, UiSayOrThink::think);
-            auto left_bubble = ui_say->GetVariantRoot(UiSayLeftOrRight::left, UiSayOrThink::say);
-            auto rightSay = ui_say->GetChildUiNode(UiSayLeftOrRight::right, UiSayOrThink::say);
-            auto rightThink = ui_say->GetChildUiNode(UiSayLeftOrRight::right, UiSayOrThink::think);
-            auto right_bubble = ui_say->GetVariantRoot(UiSayLeftOrRight::right, UiSayOrThink::say);
-
-            left_bubble->SetVisible(true);
-            right_bubble->SetVisible(true);
-
-            leftSay->SetText("left say");
-            rightSay->SetText("right say");
-            leftThink->SetText("left think");
-            rightThink->SetText("right think");
-
-            mData->uiSay->GetUiNode()->SetPosition(XVec2{300, 300});
-        }
-    }
-
-    // uiquote节点
-
-
-        mData->uiQuote = makeShareObject<UiQuote>();
-        if (mData->uiQuote->CreateGdNode("res://engine/ui/UiQuote.tscn")){
-            auto ui_quote =mData->uiQuote->asDerived<UiQuote>();
-            ui_quote->BindVariantNodes();
-
-            auto msg = ui_quote->GetChildUiNode(UiQuoteNodeType::labelMsg);
-            auto des = ui_quote->GetChildUiNode(UiQuoteNodeType::labelDes);
-            msg->SetText("quote msg");
-            des->SetText("quote des");
-            ui_quote->GetUiNode()->SetPosition(XVec2{100,100});
-        }
-#endif
     // 使用碰撞形状判断触发器，不根据纹理透明像素判断重叠。
     auto &spx = spx_api::GDExtensionInterface::get_instance();
     if (spx.physics_set_collision_system_type != nullptr)
@@ -184,121 +100,26 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
         spx.physics_set_collision_system_type(false);
     }
 
-    sptr<ISprite> player;
-    // 设置游戏精灵
+    initBackGround();
+
+    initEnamy();
+
+    // 测试画笔绘制
     {
-        player = makeShareObject<Sprite>("player");
-        auto gdplayer= player->GetOrCreateGdSprite(SpriteType::sprite);
-        gdplayer->SetPosition(XVec2{0, 0});
-        //player->CreateGdSprite("", XVec2{0, 0});
+        // auto pen = makeShareObject<GdPen>();
+        // pen->CreatePen();
+        // pen->SetPenColor(1,0,0,1);
+        // pen->SetPenSize(10);
+        // pen->DrawPolygons({XVec2{100,0},{XVec2{200,200}}});
 
-        gdplayer->SetTexture("res://assets/player.png");
-
-        gdplayer->SetZIndex(0);
-
-        gdplayer->SetPhysicsMode(PhysicsMode::Dynamic);
-        // 重力
-        gdplayer->SetUseGravity(true);
-        gdplayer->SetGravity(980.0f);
-        gdplayer->SetGravityScale(0.0f);
-        // 物理参数
-        gdplayer->SetMass(1.0f);
-        gdplayer->SetDrag(2.0f);
-
-        // 玩家实体碰撞形状 碰撞过滤
-        gdplayer->SetCollisionEnable(true);
-        gdplayer->SetColliderCircle(XVec2{0.0f, 0.0f}, 32.0f);
-        gdplayer->SetCollisionLayer(1);
-        gdplayer->SetCollisionMask(2);
-
-        gdplayer->SetTriggerCircle(XVec2{0.0f, 0.0f}, 60.0f);
-        gdplayer->SetTriggerLayer(1);
-        gdplayer->SetTriggerMask(2);
-
-        mData->sprites.push_back(player);
-
-        auto bubble = player->GetOrCreateQuoteBubble();
-
-        // 相机改为死区跟随，人物不再被钉在屏幕正中。
-        mData->camera->SetFollowSprite(player);
-        // 引擎自带的位置平滑会和 Follow 的阻尼叠加成两段延迟，
-        // 平滑交给 Follow 自己做。
-        mData->camera->SetCameraSmoothing(false);
-        // 这两个值决定手感，改这里就够了。
-        mData->camera->SetFollowDeadzone(XVec2{0.5f, 0.35f});
-        mData->camera->SetFollowDamping(6.0f);
-    }
-    {
-        auto rock = makeShareObject<Sprite>("rock");
-        auto gdrock = rock->GetOrCreateGdSprite(SpriteType::sprite);
-        gdrock->SetPosition(XVec2{200, 200});
-      
-        gdrock->SetTexture("res://assets/rock_transparent.png");
-
-        gdrock->SetZIndex(0);
-
-        gdrock->SetPosition(XVec2{200, 200});
-
-        gdrock->SetScale(XVec2{0.1f, 0.1f});
-
-        gdrock->SetPhysicsMode(PhysicsMode::Static);
-        // 根节点缩放为 0.1，因此 450 的局部半径最终显示为约 45 像素。、
-        gdrock->SetColliderCircle(XVec2{0.0f, 0.0f}, 450.0f);
-        gdrock->SetCollisionLayer(2);
-        gdrock->SetCollisionMask(1);
-
-        gdrock->SetTriggerCircle(XVec2{0.0f, 0.0f}, 450.0f);
-        gdrock->SetTriggerLayer(2);
-        gdrock->SetTriggerMask(1);
-
-        mData->sprites.push_back(rock);
-    }
-
-    // 设置背景
-    {
-        auto background = makeShareObject<Sprite>("background");
-        auto gbbackground = background->GetOrCreateGdSprite(SpriteType::backdrop);
-        //background->CreateGdBackdrop();
-
-        // 设置纹理
-        gbbackground->SetTexture("res://assets/background.png");
-        gbbackground->SetZIndex(-1);
-        // viewport 960 540
-        // 图片2400 1600
-        // background->GetGdSprite()->SetPosition(XVec2{480,-360});
-        mData->sprites.push_back(background);
-
-        // 设置纹理位置，是的背景和viewport对齐
-    }
-    //测试画笔绘制
-    {
-        auto pen = makeShareObject<GdPen>();
-        pen->CreatePen();
-        pen->SetPenColor(1,0,0,1);
-        pen->SetPenSize(10);
-        pen->DrawPolygons({XVec2{100,0},{XVec2{200,200}}});
-
-        pen->PenStamp();
-        pen->PenStampSprite(player->GetGdSprite());
-       // pen->EraseAll();
-    }
-
-    //音频测试
-    {
-        auto audio = player->GetOrCreateAudio();
-        //mData->audio = makeShareObject<GdAudio>();
-        audio->CreateAudio();
-        auto aid = audio->PlayFollowCamera("res://assets/bgm.wav");
-        audio->SetLoop(aid, true); 
-        audio->SetVolume(0.8);
+        // pen->PenStamp();
+        // pen->PenStampSprite(player->GetGdSprite());
+        // pen->EraseAll();
     }
 }
 
 void Game::OnEngineUpdate(float ddelta)
 {
-    auto rect = GetCamera()->GetViewportRect();
-    auto sss = rect.size;
-    std::cout << sss.x << "  " << sss.y << std::endl;
     auto player = GetSprite("player");
     if (!player || !player->GetGdSprite())
     {
@@ -308,41 +129,9 @@ void Game::OnEngineUpdate(float ddelta)
     // 死区规则在 ICamera::Follow 里，人物只在死区外才拖着相机走。
     GetCamera()->Follow(ddelta);
 
-    if (mData->isMonitorInit == false)
-    {   
-        auto m = mData->monitor->asDerived<Monitor>();
-        auto root = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::root);
-        root->SetVisible(true);
+    initMonitor();
 
-        auto label = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::value);
-        auto cavans_scale = label->GetCanvasScale();
-        {
-            auto ss = root->GetScale(); //(0.45,0.45)
-            auto s = label->GetScale();
-            auto total_scale_x = 3 * ss.x * s.x;
-            auto total_scale_y = 3 * ss.y * s.y;
-        }
-
-        auto w = (float)mData->viewport_width / cavans_scale.x;
-
-        auto r_w = label->SetTextMaxWidth("SetScratchValueOnlyLabelValueTextSetScratchValueOnlyLabelValueText", w - 4 - 18);
-        mData->isMonitorInit = true;
-    }
-
-    {
-        //更新精灵的quote,临时测试
-        auto sprites =GetSprites();
-        for(auto s:sprites){
-            auto quote = s->GetQuoteBubble();
-            if(!quote || !s->GetGdSprite())
-                continue;
-            // 世界坐标 → 屏幕像素 → 除以 UI 画布缩放得 Control 局部坐标
-            auto screen = GetCamera()->WorldToScreen(s->GetGdSprite()->GetPosition());
-            auto ui_node = quote->GetUiComponent()->GetUiNode();
-            // 屏幕像素 → 父级坐标系：完整逆变换，节点自身缩放/父链平移均正确
-            ui_node->SetPosition(ui_node->ScreenToParent(screen));
-        }
-    }
+    updateBubble();
 }
 
 void Game::OnKeyPressed(int64_t key)
@@ -377,6 +166,19 @@ void Game::OnKeyPressed(int64_t key)
         auto r_w = label->SetTextMaxWidth(monitor_test_labels[index], w - 4 - 18);
     }
     break;
+    case Keys::a:
+    {
+        //颜色检测
+        auto s1= GetSprite("player")->GetGdSprite();
+        auto s2 = GetSprite("player2")->GetGdSprite();
+        auto ret = s1->TouchingSprite(s2,0.05,true);
+        std::cout<<ret<<std::endl;
+
+    }
+    break;
+    default:
+        // 大枚举输入分发：未认领按键有意忽略（a~z 等）
+        break;
     }
 }
 
@@ -399,7 +201,10 @@ void Game::OnKeyReleased(int64_t key)
         mData->move_down = false;
         break;
     case Keys::space:
-        // 空格抬起无需处理；列出以保持 -Wswitch 全覆盖（新增按键枚举时能继续告警）
+        // 空格抬起无需处理
+        break;
+    default:
+        // 大枚举输入分发：未认领按键有意忽略（a~z 等）
         break;
     }
 }
@@ -547,4 +352,214 @@ sptr<IUiComponent> Game::GetMonitor() const
 sptr<IUiComponent> Game::GetUiask() const
 {
     return mData->uiask;
+}
+
+void Game::updateBubble()
+{
+    // 更新精灵的quote,临时测试
+    auto sprites = GetSprites();
+    for (auto s : sprites)
+    {
+        auto quote = s->GetQuoteBubble();
+        auto say = s->GetTextBubble();
+        if (!s->GetGdSprite())
+            continue;
+        // 世界坐标 → 屏幕像素 → 除以 UI 画布缩放得 Control 局部坐标
+        auto screen = GetCamera()->WorldToScreen(s->GetGdSprite()->GetPosition());
+        if (quote)
+        {
+            auto ui_node = quote->GetUiComponent()->GetUiNode();
+            // 屏幕像素 → 父级坐标系：完整逆变换，节点自身缩放/父链平移均正确
+            ui_node->SetPosition(ui_node->ScreenToParent(screen));
+        }
+        if (say)
+        {
+            auto ui_node = say->GetUiComponent()->GetUiNode();
+            ui_node->SetPosition(ui_node->ScreenToParent(screen));
+        }
+    }
+}
+
+void Game::initPlayer()
+{
+    sptr<ISprite> player;
+    // 设置游戏精灵
+    player = makeShareObject<Sprite>("player");
+    auto gdplayer = player->GetOrCreateGdSprite(SpriteType::sprite);
+    gdplayer->SetPosition(XVec2{0, 0});
+    // player->CreateGdSprite("", XVec2{0, 0});
+
+    gdplayer->SetTexture("res://assets/player.png");
+
+    gdplayer->SetZIndex(0);
+
+    gdplayer->SetPhysicsMode(PhysicsMode::Dynamic);
+    // 重力
+    gdplayer->SetUseGravity(true);
+    gdplayer->SetGravity(980.0f);
+    gdplayer->SetGravityScale(0.0f);
+    // 物理参数
+    gdplayer->SetMass(1.0f);
+    gdplayer->SetDrag(2.0f);
+
+    // 玩家实体碰撞形状 碰撞过滤
+    gdplayer->SetCollisionEnable(true);
+    gdplayer->SetColliderCircle(XVec2{0.0f, 0.0f}, 32.0f);
+    gdplayer->SetCollisionLayer(1);
+    gdplayer->SetCollisionMask(2);
+
+    gdplayer->SetTriggerCircle(XVec2{0.0f, 0.0f}, 60.0f);
+    gdplayer->SetTriggerLayer(1);
+    gdplayer->SetTriggerMask(2);
+
+    mData->sprites.push_back(player);
+
+    auto bubble = player->GetOrCreateQuoteBubble();
+
+    auto say = player->GetOrCreateTextBubble();
+
+    // 相机改为死区跟随，人物不再被钉在屏幕正中。
+    mData->camera->SetFollowSprite(player);
+    // 引擎自带的位置平滑会和 Follow 的阻尼叠加成两段延迟，
+    // 平滑交给 Follow 自己做。
+    mData->camera->SetCameraSmoothing(false);
+    // 这两个值决定手感，改这里就够了。
+    mData->camera->SetFollowDeadzone(XVec2{0.5f, 0.35f});
+    mData->camera->SetFollowDamping(6.0f);
+
+    // 音频测试
+    {
+        auto audio = player->GetOrCreateAudio();
+        audio->CreateAudio();
+        auto aid = audio->PlayFollowCamera("res://assets/bgm.wav");
+        audio->SetLoop(aid, true);
+        audio->SetVolume(0.8);
+    }
+
+    // 画笔测试
+    {
+        auto pen = player->GetOrCreatePen();
+        pen->SetPenColor(1, 0, 0, 1);
+        pen->SetPenSize(10);
+
+        pen->DrawPolygons({XVec2{100,0},{XVec2{200,200}}});
+
+        //pen->PenStamp();
+        // pen->PenStampSprite(player->GetGdSprite());
+        //pen->EraseAll();
+    }
+
+    {
+        sptr<ISprite> player;
+        // 设置游戏精灵
+        player = makeShareObject<Sprite>("player2");
+        auto gdplayer = player->GetOrCreateGdSprite(SpriteType::sprite);
+        gdplayer->SetPosition(XVec2{100, 0});
+        // player->CreateGdSprite("", XVec2{0, 0});
+
+        gdplayer->SetTexture("res://assets/player.png");
+
+        gdplayer->SetZIndex(0);
+
+        gdplayer->SetPhysicsMode(PhysicsMode::NoPhysics);
+
+        mData->sprites.push_back(player);
+    }
+}
+
+void Game::initAsk()
+{
+    // uiask节点创建
+    mData->uiask = makeShareObject<UiAsk>();
+    auto uiask = mData->uiask->asDerived<UiAsk>();
+    if (mData->uiask->CreateGdNode("res://engine/ui/UiAsk.tscn"))
+    {
+        mData->uiask->GetUiNode()->SetVisible(false);
+        mData->uiask->BindVariantNodes();
+        auto ask_body = uiask->GetChildUiNode(UiAskNodeType::askBody);
+        if (ask_body)
+        {
+            ask_body->SetVisible(true);
+        }
+        auto label_ask = uiask->GetChildUiNode(UiAskNodeType::askLabel);
+        label_ask->SetText("2134429530859045646456456456456666666666346734567375543457457347435734575437337354680456");
+    }
+}
+
+void Game::initBackGround()
+{
+    // 设置背景
+
+    auto background = makeShareObject<Sprite>("background");
+    auto gbbackground = background->GetOrCreateGdSprite(SpriteType::backdrop);
+    //  background->CreateGdBackdrop();
+
+    // 设置纹理
+    gbbackground->SetTexture("res://assets/background.png");
+    gbbackground->SetZIndex(-1);
+    // viewport 960 540
+    // 图片2400 1600
+    // background->GetGdSprite()->SetPosition(XVec2{480,-360});
+    mData->sprites.push_back(background);
+
+    // 设置纹理位置，是的背景和viewport对齐
+}
+
+void Game::initEnamy()
+{
+    auto rock = makeShareObject<Sprite>("rock");
+    auto gdrock = rock->GetOrCreateGdSprite(SpriteType::sprite);
+    gdrock->SetPosition(XVec2{200, 200});
+
+    gdrock->SetTexture("res://assets/rock_transparent.png");
+
+    gdrock->SetZIndex(0);
+
+    gdrock->SetPosition(XVec2{200, 200});
+
+    gdrock->SetScale(XVec2{0.1f, 0.1f});
+
+    gdrock->SetPhysicsMode(PhysicsMode::Static);
+    // 根节点缩放为 0.1，因此 450 的局部半径最终显示为约 45 像素。、
+    gdrock->SetColliderCircle(XVec2{0.0f, 0.0f}, 450.0f);
+    gdrock->SetCollisionLayer(2);
+    gdrock->SetCollisionMask(1);
+
+    gdrock->SetTriggerCircle(XVec2{0.0f, 0.0f}, 450.0f);
+    gdrock->SetTriggerLayer(2);
+    gdrock->SetTriggerMask(1);
+
+    mData->sprites.push_back(rock);
+}
+
+void Game::initMonitor()
+{
+    if (mData->isMonitorInit == false)
+    {
+        // 监视器节点 创建
+        mData->monitor = makeShareObject<Monitor>();
+        mData->monitor->CreateGdNode("res://engine/ui/UiMonitor.tscn");
+        mData->monitor->BindVariantNodes();
+
+        mData->monitor->GetUiNode()->SetVisible(false);
+        mData->monitor->GetUiNode()->SetScale(XVec2{3, 3});
+
+        auto m = mData->monitor->asDerived<Monitor>();
+        auto root = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::root);
+        root->SetVisible(true);
+
+        auto label = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::value);
+        auto cavans_scale = label->GetCanvasScale();
+        {
+            auto ss = root->GetScale(); //(0.45,0.45)
+            auto s = label->GetScale();
+            auto total_scale_x = 3 * ss.x * s.x;
+            auto total_scale_y = 3 * ss.y * s.y;
+        }
+
+        auto w = (float)mData->viewport_width / cavans_scale.x;
+
+        auto r_w = label->SetTextMaxWidth("this is test", w - 4 - 18);
+        mData->isMonitorInit = true;
+    }
 }

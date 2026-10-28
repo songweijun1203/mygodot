@@ -55,4 +55,8 @@ public:
     // 施力
     virtual void AddForce(const XVec2 &force) = 0;
     virtual void AddImpulse(const XVec2 &impulse) = 0;
+
+  
+    virtual bool TouchingColor(const XVec4& color,float color_threshold, float alpha_threshold) =0;
+    virtual bool TouchingSprite(sptr<IGdSprite> other,float alpha_threshold, bool use_pixel_perfect) =0;
 };

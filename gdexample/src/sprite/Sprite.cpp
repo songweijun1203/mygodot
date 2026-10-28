@@ -4,16 +4,18 @@
 #include "other/GdAudio.h"
 #include "ui/QuoteBubble.h"
 #include "ui/TextBubble.h"
+#include "other/GdPen.h"
 
-class Sprite::Internal{
+class Sprite::Internal
+{
 public:
     sptr<IGdSprite> gdsprite;
     sptr<IGdAudio> audio;
     sptr<IGdPen> gdpen;
     sptr<QuoteBubble> quoteBubble;
-    sptr<QuoteBubble> textBubble;
+    sptr<TextBubble> textBubble;
 };
-Sprite::Sprite(const std::string &n):ISprite(n),mData(new Internal)
+Sprite::Sprite(const std::string &n) : ISprite(n), mData(new Internal)
 {
 }
 
@@ -21,9 +23,10 @@ Sprite::~Sprite()
 {
 }
 
-sptr<IGdSprite> Sprite::GetOrCreateGdSprite(const SpriteType& type)
-{   
-    if(!mData->gdsprite){
+sptr<IGdSprite> Sprite::GetOrCreateGdSprite(const SpriteType &type)
+{
+    if (!mData->gdsprite)
+    {
         mData->gdsprite = makeShareObject<GdSprite>();
         mData->gdsprite->CreateSprite(type);
     }
@@ -37,9 +40,14 @@ sptr<IGdSprite> Sprite::GetGdSprite()
 
 sptr<IGdPen> Sprite::GetOrCreatePen()
 {
-    if(!mData->gdpen){
-
-
+    if (!mData->gdpen)
+    {
+        auto pen = makeShareObject<GdPen>();
+        mData->gdpen = pen;
+        pen->CreatePen();
+        // pen->SetPenColor(1,0,0,1);
+        // pen->SetPenSize(10);
+        // pen->DrawPolygons({XVec2{100,0},{XVec2{200,200}}});
     }
     return mData->gdpen;
 }
@@ -51,9 +59,10 @@ sptr<IGdPen> Sprite::GetPen()
 
 sptr<IGdAudio> Sprite::GetOrCreateAudio()
 {
-    if(!mData->audio){
+    if (!mData->audio)
+    {
         mData->audio = makeShareObject<GdAudio>();
-        mData->audio->CreateAudio();   // 向引擎申请音频组，之后播放才有效
+        mData->audio->CreateAudio(); // 向引擎申请音频组，之后播放才有效
     }
     return mData->audio;
 }
@@ -65,8 +74,13 @@ sptr<IGdAudio> Sprite::GetAudio()
 
 sptr<IBubbleBase> Sprite::GetOrCreateTextBubble()
 {
-    // TODO: 文本气泡尚未接入；返回 nullptr 而非掉出函数尾（未定义行为）
-    return nullptr;
+    if (!mData->textBubble)
+    {
+        mData->textBubble = makeShareObject<TextBubble>();
+        mData->textBubble->SetSprite(asDerived<Sprite>());
+        mData->textBubble->CreateUiComponent();
+    }
+    return mData->textBubble;
 }
 
 sptr<IBubbleBase> Sprite::GetTextBubble()
@@ -76,7 +90,8 @@ sptr<IBubbleBase> Sprite::GetTextBubble()
 
 sptr<IBubbleBase> Sprite::GetOrCreateQuoteBubble()
 {
-    if(!mData->quoteBubble){
+    if (!mData->quoteBubble)
+    {
         mData->quoteBubble = makeShareObject<QuoteBubble>();
         mData->quoteBubble->SetSprite(asDerived<Sprite>());
         mData->quoteBubble->CreateUiComponent();
