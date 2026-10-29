@@ -48,6 +48,13 @@ public:
 
     bool TouchingColor(const XVec4& color,float color_threshold, float alpha_threshold) override;
     bool TouchingSprite(sptr<IGdSprite> other, float alpha_threshold, bool use_pixel_perfect) override;
+
+    //动画
+    void SetTypeName(const std::string &type_name) override;
+    void PlayAnimation(const std::string &name,float speed = 1.0f,bool loop = true,bool from_end = false)override;
+    void PauseAnimation()override;
+    void StopAnimation()override;
+    bool IsAnimationPlaying() const override;
 protected:
     Object_t id;
 };

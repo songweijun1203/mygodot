@@ -2,7 +2,9 @@
 #include "manger/SpriteMgr.h"
 #include "manger/UiMgr.h"
 #include "manger/PenMgr.h"
+#include "manger/ResMgr.h"
 #include "manger/AudioMgr.h"
+#include "manger/InputMgr.h"
 
 #include "engine/Engine.h"
 
@@ -16,8 +18,10 @@ void DataManger::init()
         m_spriteMgr = makeShareObject<SpriteMgr>();
         m_uiMgr = makeShareObject<UiMgr>();
         m_audioMgr = makeShareObject<AudioMgr>();
+        m_resMgr = makeShareObject<ResMgr>();
         m_engine = makeShareObject<Engine>();
         m_penMgr = makeShareObject<PenMgr>();
+        m_inputMgr = makeShareObject<InputMgr>();
     }
 }
 
@@ -48,6 +52,16 @@ sptr<IManger> DataManger::getPenMgr()
 sptr<IManger> DataManger::getAudioMgr()
 {
     return m_audioMgr;
+}
+
+sptr<IManger> DataManger::getInputMgr()
+{
+    return m_inputMgr;
+}
+
+sptr<IManger> DataManger::getResMgr()
+{
+    return m_resMgr;
 }
 
 sptr<IEngine> DataManger::getEngine()

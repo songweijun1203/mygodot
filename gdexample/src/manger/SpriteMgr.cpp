@@ -281,6 +281,38 @@ bool SpriteMgr::CheckCollisionByColor(Object_t obj, const XVec4 color, float col
     return ret;
 }
 
+void SpriteMgr::SetTypeName(Object_t obj,const std::string &type_name)
+{
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    api.sprite_set_type_name(obj,xutils::ToGdString(type_name));
+}
+
+void SpriteMgr::PlayAnimation(Object_t obj,const std::string &name, float speed, bool loop, bool from_end)
+{
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    api.sprite_play_anim(obj,xutils::ToGdString(name),speed,loop,from_end);
+}
+
+void SpriteMgr::PauseAnimation(Object_t obj)
+{
+    auto& api=spx_api::GDExtensionInterface::get_instance();
+    api.sprite_pause_anim(obj);
+}
+
+void SpriteMgr::StopAnimation(Object_t obj)
+{
+    auto& api=spx_api::GDExtensionInterface::get_instance();
+    api.sprite_stop_anim(obj);
+}
+
+bool SpriteMgr::IsAnimationPlaying(Object_t obj) const
+{
+    auto& api=spx_api::GDExtensionInterface::get_instance();
+    spx_api::GdBool ret;
+    api.sprite_is_playing_anim(obj,&ret);
+    return ret;
+}
+
 void SpriteMgr::SetColliderCircle(Object_t id, const XVec2 &center, float radius)
 {
     if (id == 0) {

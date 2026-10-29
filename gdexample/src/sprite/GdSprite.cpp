@@ -190,6 +190,47 @@ bool GdSprite::TouchingSprite(sptr<IGdSprite> other, float alpha_threshold, bool
     return false;
 }
 
+void GdSprite::SetTypeName(const std::string &type_name)
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->SetTypeName(GetID(),type_name);
+    }
+}
+
+void GdSprite::PlayAnimation(const std::string &name, float speed, bool loop, bool from_end)
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->PlayAnimation(GetID(),name,speed,loop,from_end);
+    }
+}
+
+void GdSprite::PauseAnimation()
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->PauseAnimation(GetID());
+    }
+}
+
+void GdSprite::StopAnimation()
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->StopAnimation(GetID());
+    }
+}
+
+bool GdSprite::IsAnimationPlaying() const
+{
+    if (auto sprite_mgr = GetSpriteMgr())
+    {
+        return sprite_mgr->IsAnimationPlaying(GetID());
+    }
+    return false;
+}
+
 void GdSprite::SetColliderCircle(const XVec2 &center, float radius)
 {
     if (auto sprite_mgr = GetSpriteMgr())

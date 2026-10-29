@@ -30,8 +30,10 @@ public:
     sptr<IUiComponent> GetMonitor() const override;
     sptr<IUiComponent> GetUiask() const override;
 private:
+    void initResource();
     void initMonitor();
     void updateBubble();
+    void updatePlayerAnimation();
     void initPlayer();
     void initAsk();
     void initBackGround();

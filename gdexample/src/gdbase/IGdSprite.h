@@ -59,4 +59,11 @@ public:
   
     virtual bool TouchingColor(const XVec4& color,float color_threshold, float alpha_threshold) =0;
     virtual bool TouchingSprite(sptr<IGdSprite> other,float alpha_threshold, bool use_pixel_perfect) =0;
+
+    //动画
+    virtual void SetTypeName(const std::string &type_name) =0;
+    virtual void PlayAnimation(const std::string &name,float speed = 1.0f,bool loop = true,bool from_end = false)=0;
+    virtual void PauseAnimation()=0;
+    virtual void StopAnimation()=0;
+    virtual bool IsAnimationPlaying() const=0;
 };

@@ -124,4 +124,13 @@ public:
 
     bool CheckCollisionByColor(Object_t obj, const XVec4 color, float color_threshold, float alpha_threshold);
 
+    //动画
+    void SetTypeName(Object_t obj,const std::string &type_name);
+    void PlayAnimation(Object_t obj,const std::string &name,float speed = 1.0f,
+    bool loop = true,
+    bool from_end = false);
+    void PauseAnimation(Object_t obj);
+    void StopAnimation(Object_t obj);
+    bool IsAnimationPlaying(Object_t obj) const;
+
 };

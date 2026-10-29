@@ -20,6 +20,8 @@ public:
     sptr<IManger> getUiMgr();
     sptr<IManger> getPenMgr();
     sptr<IManger> getAudioMgr();
+    sptr<IManger> getInputMgr();
+    sptr<IManger> getResMgr();
     sptr<IEngine> getEngine();
 
 private:
@@ -33,5 +35,7 @@ private:
     sptr<IManger> m_uiMgr;
     sptr<IManger> m_penMgr;
     sptr<IManger> m_audioMgr;
+    sptr<IManger> m_resMgr;
+    sptr<IManger> m_inputMgr;
     sptr<IEngine> m_engine;
 };

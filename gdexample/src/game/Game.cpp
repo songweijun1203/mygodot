@@ -4,6 +4,7 @@
 #include "base/ISprite.h"
 #include "DataManger.h"
 #include "manger/SpriteMgr.h"
+#include "manger/ResMgr.h"
 #include "sprite/Sprite.h"
 #include "ui/Monitor.h"
 #include "ui/UiAsk.h"
@@ -34,6 +35,13 @@ std::vector<std::string> monitor_test_labels{
     {"test!"},
     {"helloworld"}};
 
+enum class PlayerVisualState
+{
+    Idle,
+    Walk,
+    Up,
+};
+
 class Game::Internal
 {
 public:
@@ -59,6 +67,8 @@ public:
     bool move_up = false;
     bool move_down = false;
 
+    PlayerVisualState player_visual_state = PlayerVisualState::Idle;
+
     bool isMonitorInit = false;
 };
 
@@ -72,6 +82,8 @@ Game::~Game()
 
 void Game::OnEngineStart(godot::Node *SpxEngineNode)
 {
+    initResource();
+
     mData->root = SpxEngineNode;
     {
         auto *settings = godot::ProjectSettings::get_singleton();
@@ -103,19 +115,6 @@ void Game::OnEngineStart(godot::Node *SpxEngineNode)
     initBackGround();
 
     initEnamy();
-
-    // 测试画笔绘制
-    {
-        // auto pen = makeShareObject<GdPen>();
-        // pen->CreatePen();
-        // pen->SetPenColor(1,0,0,1);
-        // pen->SetPenSize(10);
-        // pen->DrawPolygons({XVec2{100,0},{XVec2{200,200}}});
-
-        // pen->PenStamp();
-        // pen->PenStampSprite(player->GetGdSprite());
-        // pen->EraseAll();
-    }
 }
 
 void Game::OnEngineUpdate(float ddelta)
@@ -128,6 +127,8 @@ void Game::OnEngineUpdate(float ddelta)
     // 相机跟随物理结算后的实际位置，碰撞时不会继续穿过障碍物。
     // 死区规则在 ICamera::Follow 里，人物只在死区外才拖着相机走。
     GetCamera()->Follow(ddelta);
+
+    updatePlayerAnimation();
 
     initMonitor();
 
@@ -168,12 +169,11 @@ void Game::OnKeyPressed(int64_t key)
     break;
     case Keys::a:
     {
-        //颜色检测
-        auto s1= GetSprite("player")->GetGdSprite();
+        // 颜色检测
+        auto s1 = GetSprite("player")->GetGdSprite();
         auto s2 = GetSprite("player2")->GetGdSprite();
-        auto ret = s1->TouchingSprite(s2,0.05,true);
-        std::cout<<ret<<std::endl;
-
+        auto ret = s1->TouchingSprite(s2, 0.05, true);
+        std::cout << ret << std::endl;
     }
     break;
     default:
@@ -380,6 +380,51 @@ void Game::updateBubble()
     }
 }
 
+void Game::updatePlayerAnimation()
+{
+    auto player = GetSprite("player");
+    if (!player || !player->GetGdSprite())
+    {
+        return;
+    }
+
+    const int horizontal = static_cast<int>(mData->move_right) -
+                           static_cast<int>(mData->move_left);
+    const int vertical = static_cast<int>(mData->move_up) -
+                         static_cast<int>(mData->move_down);
+
+    PlayerVisualState next_state = PlayerVisualState::Idle;
+    if (vertical != 0)
+    {
+        next_state = PlayerVisualState::Up;
+    }
+    else if (horizontal != 0)
+    {
+        next_state = PlayerVisualState::Walk;
+    }
+
+    if (next_state == mData->player_visual_state)
+    {
+        return;
+    }
+
+    auto gdplayer = player->GetGdSprite();
+    switch (next_state)
+    {
+    case PlayerVisualState::Idle:
+        gdplayer->SetTexture("res://assets/player.png");
+        break;
+    case PlayerVisualState::Walk:
+        gdplayer->PlayAnimation("walk", 1.0f, true, false);
+        break;
+    case PlayerVisualState::Up:
+        gdplayer->PlayAnimation("up", 1.0f, true, false);
+        break;
+    }
+
+    mData->player_visual_state = next_state;
+}
+
 void Game::initPlayer()
 {
     sptr<ISprite> player;
@@ -414,9 +459,11 @@ void Game::initPlayer()
 
     mData->sprites.push_back(player);
 
-    auto bubble = player->GetOrCreateQuoteBubble();
+    // auto bubble = player->GetOrCreateQuoteBubble();
 
-    auto say = player->GetOrCreateTextBubble();
+    // auto say = player->GetOrCreateTextBubble();
+
+    gdplayer->SetTypeName("Player");
 
     // 相机改为死区跟随，人物不再被钉在屏幕正中。
     mData->camera->SetFollowSprite(player);
@@ -436,19 +483,6 @@ void Game::initPlayer()
         audio->SetVolume(0.8);
     }
 
-    // 画笔测试
-    {
-        auto pen = player->GetOrCreatePen();
-        pen->SetPenColor(1, 0, 0, 1);
-        pen->SetPenSize(10);
-
-        pen->DrawPolygons({XVec2{100,0},{XVec2{200,200}}});
-
-        //pen->PenStamp();
-        // pen->PenStampSprite(player->GetGdSprite());
-        //pen->EraseAll();
-    }
-
     {
         sptr<ISprite> player;
         // 设置游戏精灵
@@ -464,6 +498,7 @@ void Game::initPlayer()
         gdplayer->SetPhysicsMode(PhysicsMode::NoPhysics);
 
         mData->sprites.push_back(player);
+
     }
 }
 
@@ -530,6 +565,23 @@ void Game::initEnamy()
     gdrock->SetTriggerMask(1);
 
     mData->sprites.push_back(rock);
+}
+
+void Game::initResource()
+{
+    auto mgr = DataManger::getInstance().getResMgr()->asDerived<ResMgr>();
+    std::vector<AnimationFrameDesc> frames1{
+        {"res://assets/dodge_the_creeps_2d_assets/art/playerGrey_walk1.png", 1, {0, 0}},
+        {"res://assets/dodge_the_creeps_2d_assets/art/playerGrey_walk2.png", 1, {0, 0}},
+    };
+
+    std::vector<AnimationFrameDesc> frames2{
+        {"res://assets/dodge_the_creeps_2d_assets/art/playerGrey_up1.png", 1, {0, 0}},
+        {"res://assets/dodge_the_creeps_2d_assets/art/playerGrey_up2.png", 1, {0, 0}},
+    };
+
+    mgr->RegisterAnimation("Player", "walk", frames1, 8);
+    mgr->RegisterAnimation("Player", "up", frames2, 8);
 }
 
 void Game::initMonitor()
