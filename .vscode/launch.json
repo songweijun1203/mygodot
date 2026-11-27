@@ -38,6 +38,37 @@
     }
   ],
   "configurations": [
+    // 调试纯 C++ gdmodules。启动前先编译自定义 Godot 调试二进制。
+    {
+      "name": "GDModules: 调试游戏",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder:mygodot}/godot/bin/godot.macos.editor.dev.arm64.gdmodules-debug",
+      "args": [
+        "--path",
+        "${workspaceFolder:mygodot}/gdmodules_project"
+      ],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder:mygodot}",
+      "externalConsole": false,
+      "MIMode": "lldb",
+      "preLaunchTask": "GDModules: 构建调试引擎"
+    },
+    // 只附加 LLDB 并启动游戏，适合编译完成后的重复调试。
+    {
+      "name": "GDModules: 调试游戏（不重新编译）",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder:mygodot}/godot/bin/godot.macos.editor.dev.arm64.gdmodules-debug",
+      "args": [
+        "--path",
+        "${workspaceFolder:mygodot}/gdmodules_project"
+      ],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder:mygodot}",
+      "externalConsole": false,
+      "MIMode": "lldb"
+    },
     // 默认调试入口：启动前先执行构建任务，确保二进制和调试符号是最新的。
     {
       "name": "SPX: Debug editor",

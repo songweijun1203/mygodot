@@ -13,6 +13,17 @@ godot_modules/**/*.wasm
 godot_modules/**/.sconsign.dblite
 godot_modules/**/__pycache__/
 godot_modules/**/*.py[cod]
+gdmodules/**/*.o
+gdmodules/**/*.os
+gdmodules/**/*.a
+gdmodules/**/*.dylib
+gdmodules/**/*.so
+gdmodules/**/*.dll
+gdmodules/**/*.wasm
+gdmodules/**/.sconsign.dblite
+gdmodules/**/__pycache__/
+gdmodules/**/*.py[cod]
+gdmodules_project/.godot/
 
 # 一次性本地脚本，勿入库
 rebuild_resume.sh

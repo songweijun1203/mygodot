@@ -1,0 +1,24 @@
+; gdmodules 纯 C++ 调试项目。
+; 主场景只负责满足 Godot 标准启动流程，游戏节点由原生模块创建。
+
+config_version=5
+
+[application]
+
+config/name="GDModules C++ Debug"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4")
+
+[display]
+
+window/size/viewport_width=400
+window/size/viewport_height=300
+window/size/window_width_override=400
+window/size/window_height_override=300
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

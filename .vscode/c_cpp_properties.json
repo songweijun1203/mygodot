@@ -8,9 +8,11 @@
       "cppStandard": "c++17",
       "compileCommands": [
         "${workspaceFolder:mygodot}/.spx-build/compile_commands.json",
+        "${workspaceFolder:mygodot}/.spx-build/gdmodules-compile_commands.json",
         "${workspaceFolder:mygodot}/.spx-build/gdexample-compile_commands.json"
       ],
       "includePath": [
+        "${workspaceFolder:mygodot}/gdmodules",
         "${workspaceFolder:mygodot}/godot_modules/spx",
         "${workspaceFolder:mygodot}/godot",
         "${workspaceFolder:mygodot}/gdexample/src",
@@ -20,6 +22,7 @@
       ],
       "browse": {
         "path": [
+          "${workspaceFolder:mygodot}/gdmodules",
           "${workspaceFolder:mygodot}/godot_modules/spx",
           "${workspaceFolder:mygodot}/godot",
           "${workspaceFolder:mygodot}/gdexample/src",

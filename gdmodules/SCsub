@@ -1,0 +1,31 @@
+#!/usr/bin/env python
+
+import os
+
+Import("env")
+Import("env_modules")
+
+env_gdmodules = env_modules.Clone()
+
+module_dir = Dir(".").abspath
+object_dir = os.path.abspath(env["gdmodules_object_dir"])
+
+
+def add_gdmodules_sources(pattern):
+    for source in env_gdmodules.Glob(pattern):
+        relative_source = os.path.relpath(source.abspath, module_dir)
+        relative_target = os.path.splitext(relative_source)[0]
+        target = os.path.join(object_dir, relative_target)
+        env.modules_sources.extend(env_gdmodules.Object(target=target, source=source))
+
+
+# Keep generated objects outside the source tree while preserving its layout.
+add_gdmodules_sources("*.cpp")
+add_gdmodules_sources("runtime/*.cpp")
+add_gdmodules_sources("game/*.cpp")
+add_gdmodules_sources("game/entities/*.cpp")
+add_gdmodules_sources("game/systems/*.cpp")
+add_gdmodules_sources("ui/*.cpp")
+
+if env["tests"]:
+    add_gdmodules_sources("tests/*.cpp")

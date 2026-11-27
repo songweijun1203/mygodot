@@ -72,6 +72,31 @@
         "cwd": "${workspaceFolder:mygodot}/gdexample"
       },
       "problemMatcher": "$gcc"
+    },
+    // 编译只包含 gdmodules 的自定义 Godot，不会覆盖 SPX 调试二进制。
+    {
+      "label": "GDModules: 构建调试引擎",
+      "type": "shell",
+      "command": "make",
+      "args": ["build-gdmodules-debug"],
+      "options": {
+        "cwd": "${workspaceFolder:mygodot}"
+      },
+      "problemMatcher": "$gcc"
+    },
+    // 直接运行已有 gdmodules 调试二进制，不重新编译，也不附加调试器。
+    {
+      "label": "GDModules: 运行游戏（不重新编译）",
+      "type": "shell",
+      "command": "${workspaceFolder:mygodot}/godot/bin/godot.macos.editor.dev.arm64.gdmodules-debug",
+      "args": [
+        "--path",
+        "${workspaceFolder:mygodot}/gdmodules_project"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder:mygodot}"
+      },
+      "problemMatcher": []
     }
   ]
 }

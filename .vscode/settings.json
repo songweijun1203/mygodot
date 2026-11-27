@@ -8,14 +8,8 @@
   "VsCodeTaskButtons.tasks": [
     {
       "label": "$(play) build",
-      "task": "GdExample: build debug extension",
+      "task": "GDModules: 构建调试引擎",
       "tooltip": "运行构建任务"
-    }
-    ,
-    {
-      "label": "$(play) build editor",
-      "task": "SPX: build debug editor",
-      "tooltip": "构建godot"
     }
   ],
   "cmake.sourceDirectory": "/Users/songweijun/Documents/code/mygodot/gdexample/godot-cpp"
