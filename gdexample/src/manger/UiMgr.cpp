@@ -39,6 +39,41 @@ float UiMgr::SetTextMaxWidth(Object_t object_id, const std::string &text, float 
     return w;
 }
 
+void UiMgr::SetListItems(Object_t object_id, const std::string &label,
+                         const std::vector<std::string> &items, const XVec4 &color)
+{
+    if (object_id == 0)
+    {
+        return;
+    }
+
+    auto &api = spx_api::GDExtensionInterface::get_instance();
+    if (api.ui_set_list_items == nullptr)
+    {
+        return;
+    }
+
+    // GdArray is a borrowed ABI view. The backing strings and pointer array
+    // only need to stay alive until the synchronous SPX call returns.
+    std::vector<spx_api::GdString> values;
+    values.reserve(items.size());
+    for (const auto &item : items)
+    {
+        values.push_back(xutils::ToGdString(item));
+    }
+
+    spx_api::GdArrayInfo array_info{
+        static_cast<int32_t>(values.size()),
+        spx_api::GD_ARRAY_TYPE_STRING,
+        values.empty() ? nullptr : values.data()};
+
+    api.ui_set_list_items(
+        object_id,
+        xutils::ToGdString(label),
+        &array_info,
+        xutils::ToGdColor(color));
+}
+
 void UiMgr::SetVisible(Object_t object_id, bool visible)
 {
     auto &api = spx_api::GDExtensionInterface::get_instance();

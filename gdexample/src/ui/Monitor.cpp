@@ -127,6 +127,22 @@ void Monitor::SetScale(const XVec2 &s)
     mData->uiNode->SetScale(s);
 }
 
+void Monitor::SetListItems(const std::string &label, const std::vector<std::string> &items,
+                           const XVec4 &color)
+{
+    auto list = GetChildUiNode(MonitorVariant::List, MonitorNodeType::root);
+    if (!list)
+    {
+        return;
+    }
+
+    auto uiMgr = DataManger::getInstance().getUiMgr()->asDerived<UiMgr>();
+    if (uiMgr)
+    {
+        uiMgr->SetListItems(list->GetId(), label, items, color);
+    }
+}
+
 bool Monitor::CreateGdNode(const std::string &ui_path)
 {
     auto uiMgr = DataManger::getInstance().getUiMgr()->asDerived<UiMgr>();

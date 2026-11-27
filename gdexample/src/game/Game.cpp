@@ -156,6 +156,7 @@ void Game::OnKeyPressed(int64_t key)
     case Keys::space:
     {
         // 临时测试
+        #if 0
         static int index = 1;
         auto m = mData->monitor->asDerived<Monitor>();
         auto root = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::root);
@@ -165,6 +166,7 @@ void Game::OnKeyPressed(int64_t key)
         auto w = (float)mData->viewport_width / cavans_scale.x;
         index = (index + 1) % 3;
         auto r_w = label->SetTextMaxWidth(monitor_test_labels[index], w - 4 - 18);
+        #endif
     }
     break;
     case Keys::a:
@@ -498,7 +500,6 @@ void Game::initPlayer()
         gdplayer->SetPhysicsMode(PhysicsMode::NoPhysics);
 
         mData->sprites.push_back(player);
-
     }
 }
 
@@ -593,25 +594,33 @@ void Game::initMonitor()
         mData->monitor->CreateGdNode("res://engine/ui/UiMonitor.tscn");
         mData->monitor->BindVariantNodes();
 
-        mData->monitor->GetUiNode()->SetVisible(false);
-        mData->monitor->GetUiNode()->SetScale(XVec2{3, 3});
+        mData->monitor->GetUiNode()->SetVisible(true);
+        mData->monitor->GetUiNode()->SetScale(XVec2{1.5f, 1.5f});
 
         auto m = mData->monitor->asDerived<Monitor>();
-        auto root = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::root);
-        root->SetVisible(true);
-
-        auto label = m->GetChildUiNode(MonitorVariant::ScratchValueOnly, MonitorNodeType::value);
-        auto cavans_scale = label->GetCanvasScale();
+        auto root = m->GetChildUiNode(MonitorVariant::List, MonitorNodeType::root);
+        if (root)
         {
-            auto ss = root->GetScale(); //(0.45,0.45)
-            auto s = label->GetScale();
-            auto total_scale_x = 3 * ss.x * s.x;
-            auto total_scale_y = 3 * ss.y * s.y;
+            root->SetVisible(true);
+            root->SetPosition(XVec2{12.0f, 12.0f});
+
+            const std::vector<std::string> list_items{
+                "Alice    1200",
+                "Bob      980",
+                "Catherine 860",
+                "David    740",
+                "Eva      620",
+                "Frank    510",
+                "Grace    430",
+                "Henry    360",
+                "Iris     290",
+                "Jack     180",
+                "Kate     120",
+                "Leo       80",
+            };
+            m->SetListItems("Players sdfcsdf sdf ghdflkjgh l", list_items, XVec4{0.95f, 0.45f, 0.10f, 1.0f});
         }
 
-        auto w = (float)mData->viewport_width / cavans_scale.x;
-
-        auto r_w = label->SetTextMaxWidth("this is test", w - 4 - 18);
         mData->isMonitorInit = true;
     }
 }

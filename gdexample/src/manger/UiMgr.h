@@ -1,7 +1,8 @@
 #pragma once
 
 #include "base/IManger.h"
-#include<set>
+#include <set>
+#include <vector>
 
 class UiMgr : public BaseManger {
     public:
@@ -9,6 +10,8 @@ class UiMgr : public BaseManger {
     Object_t BindNode(Object_t parentId, const std::string &relative_path);
     void SetText(Object_t object_id, const std::string &text);
     float SetTextMaxWidth(Object_t object_id, const std::string &text,float width);
+    void SetListItems(Object_t object_id, const std::string &label,
+                      const std::vector<std::string> &items, const XVec4 &color);
     void SetVisible(Object_t object_id,bool visible);
     void SetFontSize(Object_t object_id,int64_t size);
     void SetScale(Object_t object_id, const XVec2 &scale);

@@ -3,6 +3,8 @@
 #include "base/IUiComponent.h"
 #include "base/mytype.h"
 #include "gdbase/IGdUiNode.h"
+
+#include <vector>
 struct MonitorVariantPaths {
 	std::string root;       
 	std::string label;       
@@ -49,6 +51,8 @@ public:
     bool CreateGdNode(const std::string& ui_path) override;
     sptr<IGdUiNode> GetUiNode() const override;
     sptr<IGdUiNode> GetChildUiNode(MonitorVariant variant, MonitorNodeType type) const;
+    void SetListItems(const std::string &label, const std::vector<std::string> &items,
+                      const XVec4 &color);
 private:
     class Internal;
     std::unique_ptr<Internal> mData;

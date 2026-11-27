@@ -1,9 +1,21 @@
 {
+  "editor.fontFamily": "'JetBrains Mono NL'",
+  "editor.fontSize": 15,
+  "terminal.integrated.fontSize": 15,
+  "workbench.output.fontSize":15,
+  "debug.console.fontSize":15,
+  "problems.fontSize":15,
   "VsCodeTaskButtons.tasks": [
     {
       "label": "$(play) build",
       "task": "GdExample: build debug extension",
       "tooltip": "运行构建任务"
+    }
+    ,
+    {
+      "label": "$(play) build editor",
+      "task": "SPX: build debug editor",
+      "tooltip": "构建godot"
     }
   ],
   "cmake.sourceDirectory": "/Users/songweijun/Documents/code/mygodot/gdexample/godot-cpp"
